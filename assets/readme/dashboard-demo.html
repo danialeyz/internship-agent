@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Applications</title>
+<style>
+:root{
+  --paper:#f6f5f1; --panel:#ffffff; --ink:#1b1d21; --ink2:#4a4f58; --mute:#8a8f98; --line:#e4e2dc; --line2:#d6d3cb;
+  --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#e3f1ef;
+  --good:#1f7a4d; --good-soft:#e6f3ec; --warn:#a15c07; --warn-soft:#fbf0dc; --bad:#b42318; --bad-soft:#fbe9e7; --skip:#6b7079; --skip-soft:#efeeea;
+  --serif:"Charter","Iowan Old Style","Georgia",serif; --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif; --mono:"SF Mono",ui-monospace,Menlo,monospace;
+  --r:8px;
+}
+[data-theme=dark]{
+  --paper:#121416; --panel:#191c1f; --ink:#eceae4; --ink2:#b9b6ae; --mute:#80858d; --line:#262a2e; --line2:#30353a;
+  --accent:#2bb3a3; --accent-ink:#06201d; --accent-soft:#16302d;
+  --good:#4cc38a; --good-soft:#15291f; --warn:#e0a54a; --warn-soft:#2c2416; --bad:#f07468; --bad-soft:#301a18; --skip:#8d929a; --skip-soft:#202326;
+}
+*{box-sizing:border-box} html,body{margin:0;height:100%} [hidden]{display:none!important}
+body{font:13.5px/1.45 var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+button{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:center;gap:18px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+.brand{font:600 17px/1.1 var(--serif);letter-spacing:-.01em;white-space:nowrap}
+.brand small{display:block;font:12px var(--sans);color:var(--mute);letter-spacing:0;margin-top:2px}
+.stats{display:flex;gap:4px;margin-left:8px;flex-wrap:wrap}
+.stat{padding:4px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent;white-space:nowrap}
+.stat b{font-weight:650;margin-right:5px}
+.stat span{color:var(--mute)}
+.stat:hover{background:var(--paper)} .stat.on{border-color:var(--line2);background:var(--paper)}
+.views{margin-left:auto;display:flex;background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:2px}
+.views button{border:0;background:none;padding:5px 12px;border-radius:5px;cursor:pointer;color:var(--ink2);white-space:nowrap}
+.views button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.iconbtn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:5px 9px;cursor:pointer;color:var(--ink2)}
+.app{display:grid;grid-template-columns:minmax(340px,420px) 1fr;height:calc(100vh - 59px)}
+.queue{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+.qhead{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:8px}
+.search{flex:1;border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:7px 10px;font:inherit;color:var(--ink);min-width:0}
+.sort{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:0 8px;font:inherit;color:var(--ink2)}
+.qlist{overflow-y:auto;flex:1}
+.group{position:sticky;top:0;background:var(--panel);z-index:1;padding:12px 14px 6px;font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 14px 10px 16px;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
+.row:hover{background:var(--paper)}
+.row.sel{background:var(--accent-soft)}
+.row.sel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.row .co{font:600 14px/1.25 var(--serif)}
+.row .ro{grid-column:1;color:var(--ink2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .meta{grid-column:1/3;display:flex;gap:8px;align-items:center;color:var(--mute);font-size:12px;margin-top:3px;flex-wrap:wrap}
+.row.dim .co,.row.dim .ro{color:var(--mute)}
+.fitcell{grid-row:1/3;grid-column:2;text-align:right;align-self:start}
+.fitnum{font:650 15px var(--sans)}.fitnum small{font-weight:400;color:var(--mute);font-size:11px}
+.bar{width:54px;height:4px;border-radius:2px;background:var(--line);margin-top:4px;overflow:hidden;margin-left:auto}
+.bar i{display:block;height:100%}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:1px 7px;border-radius:4px;white-space:nowrap}
+.c-dl{background:var(--bad-soft);color:var(--bad)} .c-apply{background:var(--good-soft);color:var(--good)} .c-check{background:var(--warn-soft);color:var(--warn)} .c-skip{background:var(--skip-soft);color:var(--skip)}
+.c-st{border:1px solid var(--line2);color:var(--ink2)}
+.c-st.applied{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.insp{display:flex;flex-direction:column;min-height:0;min-width:0}
+.ihead{padding:18px 26px 0;background:var(--panel);border-bottom:1px solid var(--line)}
+.ititle{display:flex;align-items:flex-start;gap:16px}
+.ititle h2{margin:0;font:600 24px/1.15 var(--serif);letter-spacing:-.015em}
+.ititle .sub{color:var(--ink2);margin-top:4px;font-size:14px}
+.actions{margin-left:auto;display:flex;gap:8px;flex-shrink:0}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:6px;padding:7px 12px;cursor:pointer;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.facts{display:flex;gap:28px;margin:16px 0 0;padding:12px 0 14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.fact .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}.fact .v{font-weight:600;font-size:15px;margin-top:1px}
+.gapline{color:var(--ink2);font-size:13px;padding:0 0 14px;max-width:900px}
+.gapline b{color:var(--ink)}
+.track{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;padding:0 0 12px;color:var(--ink2)}
+.muted{color:var(--mute);font-size:12px}
+.btn.sm{padding:3px 9px;font-size:12px}
+.check{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:8px 12px;margin:0 0 14px;border:1px dashed var(--line2);border-radius:6px;font-size:12.5px;color:var(--ink2);max-width:1100px}
+.check label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+.check label.done{color:var(--good)}
+.check input{accent-color:var(--accent)}
+.kw{display:flex;flex-wrap:wrap;gap:5px;padding:0 0 14px;max-width:1100px;align-items:center}
+.kwl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-right:4px}
+.kwc{font-size:11.5px;padding:1px 7px;border-radius:4px;border:1px solid var(--line)}
+.kwc.ok{background:var(--good-soft);color:var(--good);border-color:transparent}
+.kwc.add{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.kwc.gap{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--line2)}
+.tabs{display:flex;gap:2px;margin-bottom:-1px}
+.tab{border:0;border-bottom:2px solid transparent;background:none;padding:9px 12px;cursor:pointer;color:var(--ink2)}
+.tab.on{border-bottom-color:var(--accent);color:var(--ink);font-weight:600}
+.tab:disabled{color:var(--line2);cursor:default}
+.tab kbd{font:10px var(--mono);color:var(--mute);margin-left:4px}
+.ibody{flex:1;overflow:auto;padding:24px 26px 60px}
+.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:22px;align-items:start;max-width:1500px}
+.page{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06);border-radius:3px;overflow:hidden}
+.page img{display:block;width:100%;height:auto;cursor:zoom-in}
+.zoom{position:fixed;inset:0;background:rgba(20,22,25,.82);z-index:20;overflow:auto;display:none;cursor:zoom-out;padding:24px}
+.zoom.on{display:block}.zoom img{display:block;margin:0 auto;max-width:1100px;width:100%;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.pcap{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--mute);margin:0 0 8px}
+.pcap b{color:var(--ink);font-weight:600}
+.pbtns{display:flex;gap:6px;align-items:center}
+.pcap{align-items:center}
+.copy{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;font-size:12px}
+.doc{max-width:820px;font-size:14px;line-height:1.6}
+.doc h2,.doc h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em} .doc h2{font-size:20px;margin:.2em 0 .6em}.doc h3{font-size:16.5px;margin:1.6em 0 .5em}.doc h4,.doc h5{font-size:14px;margin:1.2em 0 .4em}
+.doc table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0}.doc td{border-bottom:1px solid var(--line);padding:7px 8px 7px 0;vertical-align:top}
+.doc tr:first-child td{font-weight:600;color:var(--ink2);border-bottom-color:var(--line2)}
+.doc code{font:12px var(--mono);background:var(--paper);padding:1px 4px;border-radius:3px}
+.doc ul{padding-left:18px}
+.empty{color:var(--mute);padding:60px 0;text-align:center}
+.full{height:calc(100vh - 59px);overflow:auto;padding:20px 24px}
+.tfilters{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.tfilters .search{max-width:360px}
+.fchip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 11px;cursor:pointer;font-size:12.5px;color:var(--ink2)}
+.fchip.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+table.grid{border-collapse:separate;border-spacing:0;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);font-size:13px}
+table.grid th{position:sticky;top:-20px;background:var(--panel);text-align:left;font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding:10px 12px;border-bottom:1px solid var(--line2)}
+table.grid td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.grid tr:last-child td{border-bottom:0}
+table.grid td.co{font-family:var(--serif);font-weight:600}
+.v{font-weight:600;font-size:12px}.v-PASS{color:var(--good)}.v-FLAG{color:var(--warn)}.v-FAIL,.v-CLOSED,.v-NONE{color:var(--skip)}
+.why{color:var(--ink2);max-width:520px}
+.count{color:var(--mute);font-size:12.5px;margin-left:auto}
+.watch{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;max-width:1300px}
+.wcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.wcard .when{font-size:12px;color:var(--warn);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.wcard h3{margin:4px 0 4px;font:600 16px var(--serif)} .wcard p{margin:0;color:var(--ink2)}
+.hint{color:var(--mute);font-size:12px;margin:0 0 14px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:6px;font-size:13px;opacity:0;transition:.18s;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.back{display:none}
+@media (max-width:900px){
+  .stats{display:none}
+  .app{grid-template-columns:1fr}
+  .insp{display:none}
+  body.detail .queue{display:none} body.detail .insp{display:flex}
+  .back{display:inline-block}
+  .ihead{padding:14px 16px 0}.ibody{padding:16px}
+  .ititle{flex-wrap:wrap}.actions{margin-left:0}
+  .docs{grid-template-columns:1fr}
+  .top{flex-wrap:wrap;gap:10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===================== Glass theme (overrides) ===================== */
+:root,:root[data-theme=dark]{
+  --paper:rgba(255,255,255,.04); --panel:rgba(22,20,48,.55); --ink:#f4f3ff; --ink2:#c9c7e8; --mute:#8f8db5; --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+  --accent:#a78bfa; --accent-ink:#ffffff; --accent-soft:rgba(167,139,250,.16);
+  --grad:linear-gradient(135deg,#8b5cf6 0%,#ec4899 50%,#06b6d4 100%);
+  --good:#34d399; --good-soft:rgba(52,211,153,.14); --warn:#fbbf24; --warn-soft:rgba(251,191,36,.14); --bad:#fb7185; --bad-soft:rgba(251,113,133,.15); --skip:#a1a1c2; --skip-soft:rgba(161,161,194,.12);
+  --serif:"Inter","SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --sans:"Inter","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --glass-blur:blur(22px) saturate(160%); --r:16px; --shadow:0 10px 40px rgba(5,3,25,.45); --bg:#0a0820;
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  --paper:rgba(255,255,255,.5); --panel:rgba(255,255,255,.58); --ink:#1d1b3a; --ink2:#4a4870; --mute:#7c7a9e; --line:rgba(40,30,110,.09); --line2:rgba(40,30,110,.16);
+  --accent:#7c3aed; --accent-soft:rgba(124,58,237,.11);
+  --good:#059669; --good-soft:rgba(5,150,105,.12); --warn:#b45309; --warn-soft:rgba(217,119,6,.13); --bad:#e11d48; --bad-soft:rgba(225,29,72,.11); --skip:#6b6a86; --skip-soft:rgba(107,106,134,.1);
+  --shadow:0 10px 40px rgba(60,40,140,.14); --bg:#f3f0ff; color-scheme:light;
+}
+body{background:var(--bg);font-family:var(--sans);overflow:hidden}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+.bg i{position:absolute;width:46vmax;height:46vmax;border-radius:50%;filter:blur(70px);opacity:.55;animation:float 22s ease-in-out infinite alternate}
+.bg i:nth-child(1){background:#7c3aed;top:-14vmax;left:-10vmax}
+.bg i:nth-child(2){background:#ec4899;top:30%;right:-16vmax;animation-delay:-6s;opacity:.4}
+.bg i:nth-child(3){background:#06b6d4;bottom:-18vmax;left:18%;animation-delay:-12s;opacity:.42}
+.bg i:nth-child(4){background:#f59e0b;top:8%;left:46%;width:22vmax;height:22vmax;opacity:.22;animation-delay:-3s}
+:root[data-theme=light] .bg i{opacity:.32}
+@keyframes float{0%{transform:translate(0,0) scale(1)}50%{transform:translate(4vmax,-3vmax) scale(1.08)}100%{transform:translate(-3vmax,3vmax) scale(.95)}}
+.glass,.top,.queue,.insp,table.grid,.wcard{background:var(--panel);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--line2);box-shadow:var(--shadow)}
+.top{margin:12px 14px 0;border-radius:var(--r);top:12px;padding:12px 18px}
+.brand{display:flex;align-items:center;gap:12px;font:700 17px/1.15 var(--serif);letter-spacing:-.02em}
+.brand #brandtitle{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{width:30px;height:30px;border-radius:10px;background:var(--grad);box-shadow:0 4px 18px rgba(139,92,246,.55);flex:none;position:relative}
+.logo::after{content:"";position:absolute;inset:8px;border-radius:5px;border:2px solid rgba(255,255,255,.9);border-top-color:transparent;transform:rotate(45deg)}
+.stat{border-radius:10px;transition:background .15s;padding:4px 8px;font-size:13px}
+.stats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px}
+.stat:hover,.stat.on{background:var(--accent-soft);border-color:transparent}
+.stat.on b{color:var(--accent)}
+.views{background:var(--paper);border-color:var(--line);border-radius:12px}
+.views button{border-radius:9px}
+.views button.on{background:var(--grad);color:#fff;box-shadow:0 4px 16px rgba(139,92,246,.35)}
+.iconbtn{background:var(--paper);border-color:var(--line2);border-radius:10px;color:var(--ink)}
+.app{gap:14px;padding:14px;height:calc(100vh - 82px)}
+.queue,.insp{border-radius:var(--r);overflow:hidden}
+.queue{border-right:1px solid var(--line2)}
+.qhead{border-bottom-color:var(--line)}
+.search,.sort,select.btn{background:var(--paper);border-color:var(--line2);border-radius:10px;color:var(--ink)}
+.search:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.group{background:rgba(20,16,50,.55);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border-bottom-color:var(--line)}
+:root[data-theme=light] .group{background:rgba(255,255,255,.7)}
+.row{border-bottom-color:var(--line);transition:background .15s}
+.row:hover{background:rgba(255,255,255,.05)}
+:root[data-theme=light] .row:hover{background:rgba(124,58,237,.05)}
+.row.sel{background:linear-gradient(90deg,rgba(139,92,246,.22),rgba(6,182,212,.08))}
+.row.sel::before{background:var(--grad);width:3px;border-radius:0 3px 3px 0}
+.row .co{font-weight:650}
+.bar{background:rgba(255,255,255,.1);height:5px;border-radius:3px}
+.bar i{border-radius:3px}
+.chip{border-radius:999px;padding:1px 8px}
+.c-st.applied{background:var(--grad);border-color:transparent;color:#fff}
+.ihead{background:transparent;border-bottom-color:var(--line)}
+.ititle h2{font-weight:750;letter-spacing:-.025em;font-size:26px}
+.btn{background:var(--paper);border-color:var(--line2);border-radius:10px;color:var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 20px rgba(139,92,246,.4)}
+.facts{border-top-color:var(--line)}
+.fact{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.facts{gap:10px}
+.tab.on{border-bottom:2px solid transparent;border-image:var(--grad) 1;color:var(--ink)}
+.page{border-radius:10px;border:1px solid var(--line2);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.copy{color:var(--accent)}
+.doc{color:var(--ink2)} .doc h2,.doc h3,.doc h4{color:var(--ink)}
+.doc code{background:var(--paper)}
+table.grid{border-radius:var(--r);overflow:hidden}
+table.grid th{background:rgba(20,16,50,.75);backdrop-filter:var(--glass-blur)}
+:root[data-theme=light] table.grid th{background:rgba(255,255,255,.85)}
+table.grid td{border-bottom-color:var(--line)}
+table.grid tr:hover td{background:rgba(255,255,255,.03)}
+.fchip{background:var(--paper);border-color:var(--line2)}
+.fchip.on{background:var(--grad);border-color:transparent;color:#fff}
+.fchip.on span{color:rgba(255,255,255,.8)!important}
+.wcard{border-radius:var(--r)}
+.wcard .when{color:var(--accent)}
+.check{border-color:var(--line2);background:var(--paper);border-radius:12px}
+.kwc{border-radius:999px}
+.kwc.ok{background:var(--good-soft)} .kwc.add{background:var(--warn-soft)}
+.toast{background:var(--grad);color:#fff;border-radius:12px;box-shadow:var(--shadow)}
+.zoom{background:rgba(8,6,25,.75);backdrop-filter:blur(10px)}
+.full{height:calc(100vh - 70px);padding:18px 14px}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(160,150,230,.28);border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+@media (prefers-reduced-motion:reduce){.bg i{animation:none}}
+/* ---------- responsive layer ---------- */
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.top{flex:none;position:relative;top:auto}
+.app,.full{flex:1;min-height:0;height:auto!important}
+.full{overflow:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:1100px){
+  .app{grid-template-columns:minmax(300px,360px) 1fr}
+  .stat span{display:none}.stat b{margin:0}
+}
+@media (max-width:900px){
+  .top{flex-wrap:wrap;gap:8px;padding:10px 12px;margin:8px 8px 0}
+  .brand{flex:1;min-width:0}.brand small{display:none}
+  .views{order:3;width:100%;overflow-x:auto;scrollbar-width:none}
+  .views button{flex:1;white-space:nowrap;padding:7px 10px}
+  .stats{display:flex!important;order:4;width:100%;margin:0;overflow-x:auto}
+  .stat span{display:inline}
+  .app{grid-template-columns:1fr;padding:8px;gap:8px}
+  .queue{display:flex}.insp{display:none}
+  body.detail .queue{display:none} body.detail .insp{display:flex}
+  .back{display:inline-flex}
+  .full{padding:10px 8px}
+}
+@media (max-width:600px){
+  .ihead{padding:12px 14px 0}.ibody{padding:14px}
+  body.detail .insp{overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .insp .ibody{flex:none;overflow:visible}
+  .ihead{position:static}
+  table.grid td:nth-child(1),table.grid td:nth-child(2){display:inline-block;margin-right:8px;vertical-align:middle}
+  table.grid td:nth-child(1) b::after{content:" / 10";font-weight:400;color:var(--mute);font-size:12px}
+  .stat b{margin-right:4px}
+  .ititle{flex-wrap:wrap;gap:10px}.ititle h2{font-size:20px}.ititle .sub{font-size:13px}
+  .actions{width:100%;margin:0}.actions>*{flex:1;text-align:center;justify-content:center}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .fact{padding:7px 10px}.fact .v{font-size:14px}
+  .check{flex-direction:column;align-items:flex-start}
+  .kw{gap:4px}
+  .tabs{overflow-x:auto;scrollbar-width:none}
+  .pcap{flex-wrap:wrap}
+  .row{padding:10px 12px}
+  .tfilters .search{max-width:none;width:100%}
+  table.grid,table.grid tbody{display:block;border:0;background:transparent;box-shadow:none;backdrop-filter:none}
+  table.grid thead{display:none}
+  table.grid tr{display:block;margin:0 0 10px;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line2);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
+  table.grid td{display:block;border:0;padding:2px 0}
+  table.grid td.co{font-size:15px}
+  .watch{grid-template-columns:1fr}
+  .zoom{padding:8px}
+}
+</style></head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><span id="brandtitle">Applications</span><small id="brandsub"></small></div></div>
+  <div class="stats" id="stats"></div>
+  <div class="views" role="tablist">
+    <button class="on" data-v="queue">Queue</button><button data-v="blue">Blue ocean</button><button data-v="watch">Watch list</button><button data-v="screened">All screened</button>
+  </div>
+  <button class="iconbtn" id="theme" title="Toggle theme">◐</button>
+</header>
+<div id="vQueue" class="app">
+  <aside class="queue">
+    <div class="qhead">
+      <input class="search" id="q" placeholder="Search  ( / )" autocomplete="off">
+      <select class="sort" id="sort" title="Sort"><option value="prio">Priority</option><option value="fit">Fit</option><option value="ats">ATS</option><option value="co">Company</option></select>
+    </div>
+    <div class="qlist" id="qlist"></div>
+  </aside>
+  <section class="insp" id="insp"></section>
+</div>
+<div id="vBlue" class="full" hidden></div>
+<div id="vWatch" class="full" hidden></div>
+<div id="vScreened" class="full" hidden></div>
+<div class="toast" id="toast"></div>
+<div class="zoom" id="zoom"><img alt="zoomed page"></div>
+<script>
+const D={"cards": [{"slug": "nordlicht-ai_ai-engineering-intern-agents-", "company": "Nordlicht AI", "role": "AI Engineering Intern (Agents)", "loc": "Berlin", "url": "https://example.com/jobs/nordlicht-ai_ai-engineering-intern-agents-", "verdict": "APPLY", "fit": 9, "deadline": "Closes 31 Dec", "gap": "", "ats": 100, "ats_raw": 92, "kw_match": ["Python", "LLM", "RAG", "AI Agents", "Evaluation"], "kw_add": [], "kw_gap": ["Kubernetes (w3.0)"], "cv_img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1OTUiIGhlaWdodD0iODQyIiB2aWV3Qm94PSIwIDAgNTk1IDg0MiIgZm9udC1mYW1pbHk9IkhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNTk1IiBoZWlnaHQ9Ijg0MiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSI1OTUiIGhlaWdodD0iNiIgZmlsbD0iIzhiNWNmNiIvPjx0ZXh0IHg9IjQ4IiB5PSI3OCIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFkMWIzYSI+QWxleCBEZW1vPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxMDQiIGZvbnQtc2l6ZT0iMTIuNSIgZmlsbD0iIzhiNWNmNiI+QUkgRW5naW5lZXJpbmcgSW50ZXJuIChBZ2VudHMpIGNhbmRpZGF0ZSAgfCAgTExNIGFnZW50cyDCtyBSQUcgwrcgRXZhbHM8L3RleHQ+PHRleHQgeD0iNDgiIHk9IjEyNCIgZm9udC1zaXplPSIxMC41IiBmaWxsPSIjNzc3Ij5CZXJsaW4sIEdlcm1hbnkgIMK3ICBhbGV4QGV4YW1wbGUuY29tICDCtyAgZ2l0aHViLmNvbS9hbGV4LWRlbW88L3RleHQ+PHRleHQgeD0iNDgiIHk9IjE2NCIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzhiNWNmNiI+U3VtbWFyeTwvdGV4dD48cmVjdCB4PSI0OCIgeT0iMTcwIiB3aWR0aD0iNDk5IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzhiNWNmNiIgb3BhY2l0eT0iLjM1Ii8+PHRleHQgeD0iNDgiIHk9IjE4OCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+QUkgZW5naW5lZXIgd2hvIHNoaXBzIExMTSBwcm9kdWN0czogNDBrIHVzZXJzLCBwOTUgMTgwIG1zLCBldmFscyBpbiBDSS48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjIxOSIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzhiNWNmNiI+RXhwZXJpZW5jZTwvdGV4dD48cmVjdCB4PSI0OCIgeT0iMjI1IiB3aWR0aD0iNDk5IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzhiNWNmNiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNTQiIGN5PSIyMzkiIHI9IjIiIGZpbGw9IiM0NDQiLz48dGV4dCB4PSI2MiIgeT0iMjQzIiBmb250LXNpemU9IjExIiBmaWxsPSIjMzMzIj5DdXQgc3VwcG9ydCByZXNvbHV0aW9uIHRpbWUgMzglIGJ5IGJ1aWxkaW5nIGEgUkFHIGFzc2lzdGFudCAoTGFuZ0dyYXBoLCBwZ3ZlY3RvcikuPC90ZXh0PjxjaXJjbGUgY3g9IjU0IiBjeT0iMjU2IiByPSIyIiBmaWxsPSIjNDQ0Ii8+PHRleHQgeD0iNjIiIHk9IjI2MCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzMyI+UmFpc2VkIHJldHJpZXZhbCBSZWNhbGxANSBmcm9tIDAuNTIgdG8gMC43MSBvbiA2MDAgbGFiZWxsZWQgcXVlcmllcyB3aXRoIGh5YnJpZCBzZWFyY2guPC90ZXh0PjxjaXJjbGUgY3g9IjU0IiBjeT0iMjczIiByPSIyIiBmaWxsPSIjNDQ0Ii8+PHRleHQgeD0iNjIiIHk9IjI3NyIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzMyI+TG9hZC10ZXN0ZWQgdG8gMTBrIHNlc3Npb25zOyBmaXhlZCBhIHBvb2wgYm90dGxlbmVjaywgZXJyb3JzIDIxJSAtJmd0OyAwJS48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjMwOCIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzhiNWNmNiI+UHJvamVjdHM8L3RleHQ+PHJlY3QgeD0iNDgiIHk9IjMxNCIgd2lkdGg9IjQ5OSIgaGVpZ2h0PSIxLjIiIGZpbGw9IiM4YjVjZjYiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjU0IiBjeT0iMzI4IiByPSIyIiBmaWxsPSIjNDQ0Ii8+PHRleHQgeD0iNjIiIHk9IjMzMiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzMyI+T3Blbi1zb3VyY2UgZXZhbCBoYXJuZXNzIGZvciBhZ2VudCB0b29sIGNhbGxzICgxLjJrIEdpdEh1YiBzdGFycykuPC90ZXh0PjxjaXJjbGUgY3g9IjU0IiBjeT0iMzQ1IiByPSIyIiBmaWxsPSIjNDQ0Ii8+PHRleHQgeD0iNjIiIHk9IjM0OSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzMyI+SGFja2F0aG9uIHdpbm5lcjogZG9jdW1lbnQtdW5kZXJzdGFuZGluZyBhZ2VudCBmb3IgcHVibGljLXNlY3RvciBsZXR0ZXJzLjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMzgwIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjOGI1Y2Y2Ij5FZHVjYXRpb248L3RleHQ+PHJlY3QgeD0iNDgiIHk9IjM4NiIgd2lkdGg9IjQ5OSIgaGVpZ2h0PSIxLjIiIGZpbGw9IiM4YjVjZjYiIG9wYWNpdHk9Ii4zNSIvPjx0ZXh0IHg9IjQ4IiB5PSI0MDQiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPkJTYyBDb21wdXRlciBTY2llbmNlLCBFeGFtcGxlIFVuaXZlcnNpdHksIDIwMjUgLSAyMDI4PC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSI0MzUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiM4YjVjZjYiPlNraWxsczwvdGV4dD48cmVjdCB4PSI0OCIgeT0iNDQxIiB3aWR0aD0iNDk5IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzhiNWNmNiIgb3BhY2l0eT0iLjM1Ii8+PHRleHQgeD0iNDgiIHk9IjQ1OSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+UHl0aG9uLCBUeXBlU2NyaXB0LCBGYXN0QVBJLCBOZXh0LmpzLCBQb3N0Z3JlU1FMLCBEb2NrZXIsIExhbmdHcmFwaCwgUkFHLCBldmFsczwvdGV4dD48L3N2Zz4=", "cl_img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1OTUiIGhlaWdodD0iODQyIiB2aWV3Qm94PSIwIDAgNTk1IDg0MiIgZm9udC1mYW1pbHk9IkhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNTk1IiBoZWlnaHQ9Ijg0MiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSI1OTUiIGhlaWdodD0iNiIgZmlsbD0iIzhiNWNmNiIvPjx0ZXh0IHg9IjQ4IiB5PSI3OCIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFkMWIzYSI+QWxleCBEZW1vPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxMDQiIGZvbnQtc2l6ZT0iMTIuNSIgZmlsbD0iIzhiNWNmNiI+QXBwbGljYXRpb246IEFJIEVuZ2luZWVyaW5nIEludGVybiAoQWdlbnRzKSBhdCBOb3JkbGljaHQgQUk8L3RleHQ+PHRleHQgeD0iNDgiIHk9IjEyNCIgZm9udC1zaXplPSIxMC41IiBmaWxsPSIjNzc3Ij5CZXJsaW4sIEdlcm1hbnkgIMK3ICBhbGV4QGV4YW1wbGUuY29tICDCtyAgZ2l0aHViLmNvbS9hbGV4LWRlbW88L3RleHQ+PHRleHQgeD0iNDgiIHk9IjE1MCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+RGVhciBOb3JkbGljaHQgQUkgdGVhbSw8L3RleHQ+PHRleHQgeD0iNDgiIHk9IjE2NyIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+PC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxODQiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPllvdXIgYWdlbnRzIHRlYW0gbmVlZHMgZXZhbHVhdGlvbiB0aGF0IGNhdGNoZXMgcmVncmVzc2lvbnMgYmVmb3JlIGN1c3RvbWVycyBkby48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjIwMSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+VGhhdCBpcyB0aGUgd29yayBJIGhhdmUgc2hpcHBlZDogYW4gZXZhbCBzdWl0ZSBnYXRpbmcgZXZlcnkgcmVsZWFzZSBvZiBhIDQway11c2VyIExMTSBhcHAuPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIyMTgiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMjM1IiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij5JbiB0aGUgZmlyc3Qgd2Vla3MgSSB3b3VsZCBleHRlbmQgeW91ciB0b29sLWNhbGwgdGVzdHMgYW5kIHdpcmUgdGhlbSBpbnRvIENJIC4uLjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMjUyIiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjI2OSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+QXZhaWxhYmxlIDEgSnVuZSAtIDMxIEF1Z3VzdC4gS2luZCByZWdhcmRzLCBBbGV4IERlbW88L3RleHQ+PC9zdmc+", "cv_path": "/path/to/documents/applications/nordlicht-ai_ai-engineering-intern-agents-/CV_NordlichtAI.pdf", "cl_path": "", "cv_pdf": "", "cl_pdf": "", "built": "13 Dec", "facts": [{"doc": "CV", "status": "PASS", "notes": []}, {"doc": "Cover letter", "status": "PASS", "notes": []}], "strat_html": "<h3>Verdict: APPLY \u00b7 fit 9/10<\/h3>\n<h4>Why this role<\/h4>\n<ul>\n<li>The team&#x27;s stated problem (agent reliability) matches shipped evals work.<\/li>\n<li>Small team, niche stack: fewer applicants with production LLM experience.<\/li>\n<\/ul>\n<h4>Honest gaps<\/h4>\n<ul>\n<li>No Kubernetes in production yet; mentioned as learning goal.<\/li>\n<\/ul>\n<h4>ATS (strategic scorer)<\/h4>\n<table>\n<tr><td><\/td><td>before<\/td><td>after<\/td><\/tr>\n<tr><td>Achievable<\/td><td>82%<\/td><td>100%<\/td><\/tr>\n<tr><td>Raw<\/td><td>61%<\/td><td>92%<\/td><\/tr>\n<\/table>\n<h4>Interview stories<\/h4>\n<ul>\n<li><b>Eval suite<\/b>: regression caught before release (STAR).<\/li>\n<li><b>Load test<\/b>: 10k sessions, pool fix.<\/li>\n<\/ul>", "post_html": "<h2>AI Engineering Intern (Agents)<\/h2>\n<p><b>Location:<\/b> Berlin<\/p>\n<h3>What you&#x27;ll do<\/h3>\n<ul>\n<li>Build and evaluate LLM agents<\/li>\n<li>Ship features end to end<\/li>\n<\/ul>\n<h3>What you bring<\/h3>\n<ul>\n<li>Python, TypeScript<\/li>\n<li>Curiosity and ownership<\/li>\n<\/ul>"}, {"slug": "hafenwerk-robotics_working-student-ml-platform", "company": "Hafenwerk Robotics", "role": "Working Student ML Platform", "loc": "Hamburg", "url": "https://example.com/jobs/hafenwerk-robotics_working-student-ml-platform", "verdict": "APPLY", "fit": 8, "deadline": "", "gap": "Kubernetes not yet in production", "ats": 100, "ats_raw": 85, "kw_match": ["Python", "LLM", "RAG", "AI Agents", "Evaluation", "FastAPI"], "kw_add": [], "kw_gap": ["Kubernetes (w3.0)", "Go (w1.0)"], "cv_img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1OTUiIGhlaWdodD0iODQyIiB2aWV3Qm94PSIwIDAgNTk1IDg0MiIgZm9udC1mYW1pbHk9IkhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNTk1IiBoZWlnaHQ9Ijg0MiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSI1OTUiIGhlaWdodD0iNiIgZmlsbD0iI2VjNDg5OSIvPjx0ZXh0IHg9IjQ4IiB5PSI3OCIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFkMWIzYSI+QWxleCBEZW1vPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxMDQiIGZvbnQtc2l6ZT0iMTIuNSIgZmlsbD0iI2VjNDg5OSI+V29ya2luZyBTdHVkZW50IE1MIFBsYXRmb3JtIGNhbmRpZGF0ZSAgfCAgTExNIGFnZW50cyDCtyBSQUcgwrcgRXZhbHM8L3RleHQ+PHRleHQgeD0iNDgiIHk9IjEyNCIgZm9udC1zaXplPSIxMC41IiBmaWxsPSIjNzc3Ij5CZXJsaW4sIEdlcm1hbnkgIMK3ICBhbGV4QGV4YW1wbGUuY29tICDCtyAgZ2l0aHViLmNvbS9hbGV4LWRlbW88L3RleHQ+PHRleHQgeD0iNDgiIHk9IjE2NCIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2VjNDg5OSI+U3VtbWFyeTwvdGV4dD48cmVjdCB4PSI0OCIgeT0iMTcwIiB3aWR0aD0iNDk5IiBoZWlnaHQ9IjEuMiIgZmlsbD0iI2VjNDg5OSIgb3BhY2l0eT0iLjM1Ii8+PHRleHQgeD0iNDgiIHk9IjE4OCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+QUkgZW5naW5lZXIgd2hvIHNoaXBzIExMTSBwcm9kdWN0czogNDBrIHVzZXJzLCBwOTUgMTgwIG1zLCBldmFscyBpbiBDSS48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjIxOSIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2VjNDg5OSI+RXhwZXJpZW5jZTwvdGV4dD48cmVjdCB4PSI0OCIgeT0iMjI1IiB3aWR0aD0iNDk5IiBoZWlnaHQ9IjEuMiIgZmlsbD0iI2VjNDg5OSIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNTQiIGN5PSIyMzkiIHI9IjIiIGZpbGw9IiM0NDQiLz48dGV4dCB4PSI2MiIgeT0iMjQzIiBmb250LXNpemU9IjExIiBmaWxsPSIjMzMzIj5DdXQgc3VwcG9ydCByZXNvbHV0aW9uIHRpbWUgMzglIGJ5IGJ1aWxkaW5nIGEgUkFHIGFzc2lzdGFudCAoTGFuZ0dyYXBoLCBwZ3ZlY3RvcikuPC90ZXh0PjxjaXJjbGUgY3g9IjU0IiBjeT0iMjU2IiByPSIyIiBmaWxsPSIjNDQ0Ii8+PHRleHQgeD0iNjIiIHk9IjI2MCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzMyI+UmFpc2VkIHJldHJpZXZhbCBSZWNhbGxANSBmcm9tIDAuNTIgdG8gMC43MSBvbiA2MDAgbGFiZWxsZWQgcXVlcmllcyB3aXRoIGh5YnJpZCBzZWFyY2guPC90ZXh0PjxjaXJjbGUgY3g9IjU0IiBjeT0iMjczIiByPSIyIiBmaWxsPSIjNDQ0Ii8+PHRleHQgeD0iNjIiIHk9IjI3NyIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzMyI+TG9hZC10ZXN0ZWQgdG8gMTBrIHNlc3Npb25zOyBmaXhlZCBhIHBvb2wgYm90dGxlbmVjaywgZXJyb3JzIDIxJSAtJmd0OyAwJS48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjMwOCIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2VjNDg5OSI+UHJvamVjdHM8L3RleHQ+PHJlY3QgeD0iNDgiIHk9IjMxNCIgd2lkdGg9IjQ5OSIgaGVpZ2h0PSIxLjIiIGZpbGw9IiNlYzQ4OTkiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjU0IiBjeT0iMzI4IiByPSIyIiBmaWxsPSIjNDQ0Ii8+PHRleHQgeD0iNjIiIHk9IjMzMiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzMyI+T3Blbi1zb3VyY2UgZXZhbCBoYXJuZXNzIGZvciBhZ2VudCB0b29sIGNhbGxzICgxLjJrIEdpdEh1YiBzdGFycykuPC90ZXh0PjxjaXJjbGUgY3g9IjU0IiBjeT0iMzQ1IiByPSIyIiBmaWxsPSIjNDQ0Ii8+PHRleHQgeD0iNjIiIHk9IjM0OSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzMyI+SGFja2F0aG9uIHdpbm5lcjogZG9jdW1lbnQtdW5kZXJzdGFuZGluZyBhZ2VudCBmb3IgcHVibGljLXNlY3RvciBsZXR0ZXJzLjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMzgwIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZWM0ODk5Ij5FZHVjYXRpb248L3RleHQ+PHJlY3QgeD0iNDgiIHk9IjM4NiIgd2lkdGg9IjQ5OSIgaGVpZ2h0PSIxLjIiIGZpbGw9IiNlYzQ4OTkiIG9wYWNpdHk9Ii4zNSIvPjx0ZXh0IHg9IjQ4IiB5PSI0MDQiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPkJTYyBDb21wdXRlciBTY2llbmNlLCBFeGFtcGxlIFVuaXZlcnNpdHksIDIwMjUgLSAyMDI4PC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSI0MzUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNlYzQ4OTkiPlNraWxsczwvdGV4dD48cmVjdCB4PSI0OCIgeT0iNDQxIiB3aWR0aD0iNDk5IiBoZWlnaHQ9IjEuMiIgZmlsbD0iI2VjNDg5OSIgb3BhY2l0eT0iLjM1Ii8+PHRleHQgeD0iNDgiIHk9IjQ1OSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+UHl0aG9uLCBUeXBlU2NyaXB0LCBGYXN0QVBJLCBOZXh0LmpzLCBQb3N0Z3JlU1FMLCBEb2NrZXIsIExhbmdHcmFwaCwgUkFHLCBldmFsczwvdGV4dD48L3N2Zz4=", "cl_img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1OTUiIGhlaWdodD0iODQyIiB2aWV3Qm94PSIwIDAgNTk1IDg0MiIgZm9udC1mYW1pbHk9IkhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNTk1IiBoZWlnaHQ9Ijg0MiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSI1OTUiIGhlaWdodD0iNiIgZmlsbD0iI2VjNDg5OSIvPjx0ZXh0IHg9IjQ4IiB5PSI3OCIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFkMWIzYSI+QWxleCBEZW1vPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxMDQiIGZvbnQtc2l6ZT0iMTIuNSIgZmlsbD0iI2VjNDg5OSI+QXBwbGljYXRpb246IFdvcmtpbmcgU3R1ZGVudCBNTCBQbGF0Zm9ybSBhdCBIYWZlbndlcmsgUm9ib3RpY3M8L3RleHQ+PHRleHQgeD0iNDgiIHk9IjEyNCIgZm9udC1zaXplPSIxMC41IiBmaWxsPSIjNzc3Ij5CZXJsaW4sIEdlcm1hbnkgIMK3ICBhbGV4QGV4YW1wbGUuY29tICDCtyAgZ2l0aHViLmNvbS9hbGV4LWRlbW88L3RleHQ+PHRleHQgeD0iNDgiIHk9IjE1MCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+RGVhciBOb3JkbGljaHQgQUkgdGVhbSw8L3RleHQ+PHRleHQgeD0iNDgiIHk9IjE2NyIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+PC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxODQiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPllvdXIgYWdlbnRzIHRlYW0gbmVlZHMgZXZhbHVhdGlvbiB0aGF0IGNhdGNoZXMgcmVncmVzc2lvbnMgYmVmb3JlIGN1c3RvbWVycyBkby48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjIwMSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+VGhhdCBpcyB0aGUgd29yayBJIGhhdmUgc2hpcHBlZDogYW4gZXZhbCBzdWl0ZSBnYXRpbmcgZXZlcnkgcmVsZWFzZSBvZiBhIDQway11c2VyIExMTSBhcHAuPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIyMTgiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMjM1IiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij5JbiB0aGUgZmlyc3Qgd2Vla3MgSSB3b3VsZCBleHRlbmQgeW91ciB0b29sLWNhbGwgdGVzdHMgYW5kIHdpcmUgdGhlbSBpbnRvIENJIC4uLjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMjUyIiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjI2OSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+QXZhaWxhYmxlIDEgSnVuZSAtIDMxIEF1Z3VzdC4gS2luZCByZWdhcmRzLCBBbGV4IERlbW88L3RleHQ+PC9zdmc+", "cv_path": "/path/to/documents/applications/hafenwerk-robotics_working-student-ml-platform/CV_HafenwerkRobotics.pdf", "cl_path": "", "cv_pdf": "", "cl_pdf": "", "built": "13 Dec", "facts": [{"doc": "CV", "status": "PASS", "notes": []}, {"doc": "Cover letter", "status": "PASS", "notes": []}], "strat_html": "<h3>Verdict: APPLY \u00b7 fit 8/10<\/h3>\n<h4>Why this role<\/h4>\n<ul>\n<li>The team&#x27;s stated problem (agent reliability) matches shipped evals work.<\/li>\n<li>Small team, niche stack: fewer applicants with production LLM experience.<\/li>\n<\/ul>\n<h4>Honest gaps<\/h4>\n<ul>\n<li>No Kubernetes in production yet; mentioned as learning goal.<\/li>\n<\/ul>\n<h4>ATS (strategic scorer)<\/h4>\n<table>\n<tr><td><\/td><td>before<\/td><td>after<\/td><\/tr>\n<tr><td>Achievable<\/td><td>82%<\/td><td>100%<\/td><\/tr>\n<tr><td>Raw<\/td><td>61%<\/td><td>85%<\/td><\/tr>\n<\/table>\n<h4>Interview stories<\/h4>\n<ul>\n<li><b>Eval suite<\/b>: regression caught before release (STAR).<\/li>\n<li><b>Load test<\/b>: 10k sessions, pool fix.<\/li>\n<\/ul>", "post_html": "<h2>Working Student ML Platform<\/h2>\n<p><b>Location:<\/b> Hamburg<\/p>\n<h3>What you&#x27;ll do<\/h3>\n<ul>\n<li>Build and evaluate LLM agents<\/li>\n<li>Ship features end to end<\/li>\n<\/ul>\n<h3>What you bring<\/h3>\n<ul>\n<li>Python, TypeScript<\/li>\n<li>Curiosity and ownership<\/li>\n<\/ul>"}, {"slug": "fjord-data_data-science-intern", "company": "Fjord Data", "role": "Data Science Intern", "loc": "Remote (Germany)", "url": "https://example.com/jobs/fjord-data_data-science-intern", "verdict": "APPLY", "fit": 8, "deadline": "", "gap": "", "ats": 97, "ats_raw": 81, "kw_match": ["Python", "LLM", "RAG", "AI Agents", "Evaluation", "FastAPI", "PostgreSQL"], "kw_add": ["Observability (w2.0)"], "kw_gap": ["Kubernetes (w3.0)"], "cv_img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1OTUiIGhlaWdodD0iODQyIiB2aWV3Qm94PSIwIDAgNTk1IDg0MiIgZm9udC1mYW1pbHk9IkhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNTk1IiBoZWlnaHQ9Ijg0MiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSI1OTUiIGhlaWdodD0iNiIgZmlsbD0iIzA2YjZkNCIvPjx0ZXh0IHg9IjQ4IiB5PSI3OCIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFkMWIzYSI+QWxleCBEZW1vPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxMDQiIGZvbnQtc2l6ZT0iMTIuNSIgZmlsbD0iIzA2YjZkNCI+RGF0YSBTY2llbmNlIEludGVybiBjYW5kaWRhdGUgIHwgIExMTSBhZ2VudHMgwrcgUkFHIMK3IEV2YWxzPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxMjQiIGZvbnQtc2l6ZT0iMTAuNSIgZmlsbD0iIzc3NyI+QmVybGluLCBHZXJtYW55ICDCtyAgYWxleEBleGFtcGxlLmNvbSAgwrcgIGdpdGh1Yi5jb20vYWxleC1kZW1vPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxNjQiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwNmI2ZDQiPlN1bW1hcnk8L3RleHQ+PHJlY3QgeD0iNDgiIHk9IjE3MCIgd2lkdGg9IjQ5OSIgaGVpZ2h0PSIxLjIiIGZpbGw9IiMwNmI2ZDQiIG9wYWNpdHk9Ii4zNSIvPjx0ZXh0IHg9IjQ4IiB5PSIxODgiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPkFJIGVuZ2luZWVyIHdobyBzaGlwcyBMTE0gcHJvZHVjdHM6IDQwayB1c2VycywgcDk1IDE4MCBtcywgZXZhbHMgaW4gQ0kuPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIyMTkiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwNmI2ZDQiPkV4cGVyaWVuY2U8L3RleHQ+PHJlY3QgeD0iNDgiIHk9IjIyNSIgd2lkdGg9IjQ5OSIgaGVpZ2h0PSIxLjIiIGZpbGw9IiMwNmI2ZDQiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjU0IiBjeT0iMjM5IiByPSIyIiBmaWxsPSIjNDQ0Ii8+PHRleHQgeD0iNjIiIHk9IjI0MyIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzMyI+Q3V0IHN1cHBvcnQgcmVzb2x1dGlvbiB0aW1lIDM4JSBieSBidWlsZGluZyBhIFJBRyBhc3Npc3RhbnQgKExhbmdHcmFwaCwgcGd2ZWN0b3IpLjwvdGV4dD48Y2lyY2xlIGN4PSI1NCIgY3k9IjI1NiIgcj0iMiIgZmlsbD0iIzQ0NCIvPjx0ZXh0IHg9IjYyIiB5PSIyNjAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMzMzMiPlJhaXNlZCByZXRyaWV2YWwgUmVjYWxsQDUgZnJvbSAwLjUyIHRvIDAuNzEgb24gNjAwIGxhYmVsbGVkIHF1ZXJpZXMgd2l0aCBoeWJyaWQgc2VhcmNoLjwvdGV4dD48Y2lyY2xlIGN4PSI1NCIgY3k9IjI3MyIgcj0iMiIgZmlsbD0iIzQ0NCIvPjx0ZXh0IHg9IjYyIiB5PSIyNzciIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMzMzMiPkxvYWQtdGVzdGVkIHRvIDEwayBzZXNzaW9uczsgZml4ZWQgYSBwb29sIGJvdHRsZW5lY2ssIGVycm9ycyAyMSUgLSZndDsgMCUuPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIzMDgiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwNmI2ZDQiPlByb2plY3RzPC90ZXh0PjxyZWN0IHg9IjQ4IiB5PSIzMTQiIHdpZHRoPSI0OTkiIGhlaWdodD0iMS4yIiBmaWxsPSIjMDZiNmQ0IiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSI1NCIgY3k9IjMyOCIgcj0iMiIgZmlsbD0iIzQ0NCIvPjx0ZXh0IHg9IjYyIiB5PSIzMzIiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMzMzMiPk9wZW4tc291cmNlIGV2YWwgaGFybmVzcyBmb3IgYWdlbnQgdG9vbCBjYWxscyAoMS4yayBHaXRIdWIgc3RhcnMpLjwvdGV4dD48Y2lyY2xlIGN4PSI1NCIgY3k9IjM0NSIgcj0iMiIgZmlsbD0iIzQ0NCIvPjx0ZXh0IHg9IjYyIiB5PSIzNDkiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMzMzMiPkhhY2thdGhvbiB3aW5uZXI6IGRvY3VtZW50LXVuZGVyc3RhbmRpbmcgYWdlbnQgZm9yIHB1YmxpYy1zZWN0b3IgbGV0dGVycy48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjM4MCIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzA2YjZkNCI+RWR1Y2F0aW9uPC90ZXh0PjxyZWN0IHg9IjQ4IiB5PSIzODYiIHdpZHRoPSI0OTkiIGhlaWdodD0iMS4yIiBmaWxsPSIjMDZiNmQ0IiBvcGFjaXR5PSIuMzUiLz48dGV4dCB4PSI0OCIgeT0iNDA0IiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij5CU2MgQ29tcHV0ZXIgU2NpZW5jZSwgRXhhbXBsZSBVbml2ZXJzaXR5LCAyMDI1IC0gMjAyODwvdGV4dD48dGV4dCB4PSI0OCIgeT0iNDM1IiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMDZiNmQ0Ij5Ta2lsbHM8L3RleHQ+PHJlY3QgeD0iNDgiIHk9IjQ0MSIgd2lkdGg9IjQ5OSIgaGVpZ2h0PSIxLjIiIGZpbGw9IiMwNmI2ZDQiIG9wYWNpdHk9Ii4zNSIvPjx0ZXh0IHg9IjQ4IiB5PSI0NTkiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPlB5dGhvbiwgVHlwZVNjcmlwdCwgRmFzdEFQSSwgTmV4dC5qcywgUG9zdGdyZVNRTCwgRG9ja2VyLCBMYW5nR3JhcGgsIFJBRywgZXZhbHM8L3RleHQ+PC9zdmc+", "cl_img": "", "cv_path": "/path/to/documents/applications/fjord-data_data-science-intern/CV_FjordData.pdf", "cl_path": "", "cv_pdf": "", "cl_pdf": "", "built": "13 Dec", "facts": [{"doc": "CV", "status": "PASS", "notes": []}, {"doc": "Cover letter", "status": "PASS", "notes": []}], "strat_html": "<h3>Verdict: APPLY \u00b7 fit 8/10<\/h3>\n<h4>Why this role<\/h4>\n<ul>\n<li>The team&#x27;s stated problem (agent reliability) matches shipped evals work.<\/li>\n<li>Small team, niche stack: fewer applicants with production LLM experience.<\/li>\n<\/ul>\n<h4>Honest gaps<\/h4>\n<ul>\n<li>No Kubernetes in production yet; mentioned as learning goal.<\/li>\n<\/ul>\n<h4>ATS (strategic scorer)<\/h4>\n<table>\n<tr><td><\/td><td>before<\/td><td>after<\/td><\/tr>\n<tr><td>Achievable<\/td><td>82%<\/td><td>97%<\/td><\/tr>\n<tr><td>Raw<\/td><td>61%<\/td><td>81%<\/td><\/tr>\n<\/table>\n<h4>Interview stories<\/h4>\n<ul>\n<li><b>Eval suite<\/b>: regression caught before release (STAR).<\/li>\n<li><b>Load test<\/b>: 10k sessions, pool fix.<\/li>\n<\/ul>", "post_html": "<h2>Data Science Intern<\/h2>\n<p><b>Location:<\/b> Remote (Germany)<\/p>\n<h3>What you&#x27;ll do<\/h3>\n<ul>\n<li>Build and evaluate LLM agents<\/li>\n<li>Ship features end to end<\/li>\n<\/ul>\n<h3>What you bring<\/h3>\n<ul>\n<li>Python, TypeScript<\/li>\n<li>Curiosity and ownership<\/li>\n<\/ul>"}, {"slug": "klarwerk-labs_founder-s-associate-intern", "company": "Klarwerk Labs", "role": "Founder's Associate Intern", "loc": "Munich", "url": "https://example.com/jobs/klarwerk-labs_founder-s-associate-intern", "verdict": "APPLY-IF-DATES-OK", "fit": 7, "deadline": "", "gap": "Kubernetes not yet in production", "ats": 100, "ats_raw": 74, "kw_match": ["Python", "LLM", "RAG", "AI Agents", "Evaluation", "FastAPI", "PostgreSQL", "Docker"], "kw_add": [], "kw_gap": ["Kubernetes (w3.0)", "Go (w1.0)"], "cv_img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1OTUiIGhlaWdodD0iODQyIiB2aWV3Qm94PSIwIDAgNTk1IDg0MiIgZm9udC1mYW1pbHk9IkhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNTk1IiBoZWlnaHQ9Ijg0MiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSI1OTUiIGhlaWdodD0iNiIgZmlsbD0iI2Y1OWUwYiIvPjx0ZXh0IHg9IjQ4IiB5PSI3OCIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFkMWIzYSI+QWxleCBEZW1vPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxMDQiIGZvbnQtc2l6ZT0iMTIuNSIgZmlsbD0iI2Y1OWUwYiI+Rm91bmRlciYjeDI3O3MgQXNzb2NpYXRlIEludGVybiBjYW5kaWRhdGUgIHwgIExMTSBhZ2VudHMgwrcgUkFHIMK3IEV2YWxzPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxMjQiIGZvbnQtc2l6ZT0iMTAuNSIgZmlsbD0iIzc3NyI+QmVybGluLCBHZXJtYW55ICDCtyAgYWxleEBleGFtcGxlLmNvbSAgwrcgIGdpdGh1Yi5jb20vYWxleC1kZW1vPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxNjQiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmNTllMGIiPlN1bW1hcnk8L3RleHQ+PHJlY3QgeD0iNDgiIHk9IjE3MCIgd2lkdGg9IjQ5OSIgaGVpZ2h0PSIxLjIiIGZpbGw9IiNmNTllMGIiIG9wYWNpdHk9Ii4zNSIvPjx0ZXh0IHg9IjQ4IiB5PSIxODgiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPkFJIGVuZ2luZWVyIHdobyBzaGlwcyBMTE0gcHJvZHVjdHM6IDQwayB1c2VycywgcDk1IDE4MCBtcywgZXZhbHMgaW4gQ0kuPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIyMTkiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmNTllMGIiPkV4cGVyaWVuY2U8L3RleHQ+PHJlY3QgeD0iNDgiIHk9IjIyNSIgd2lkdGg9IjQ5OSIgaGVpZ2h0PSIxLjIiIGZpbGw9IiNmNTllMGIiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjU0IiBjeT0iMjM5IiByPSIyIiBmaWxsPSIjNDQ0Ii8+PHRleHQgeD0iNjIiIHk9IjI0MyIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzMyI+Q3V0IHN1cHBvcnQgcmVzb2x1dGlvbiB0aW1lIDM4JSBieSBidWlsZGluZyBhIFJBRyBhc3Npc3RhbnQgKExhbmdHcmFwaCwgcGd2ZWN0b3IpLjwvdGV4dD48Y2lyY2xlIGN4PSI1NCIgY3k9IjI1NiIgcj0iMiIgZmlsbD0iIzQ0NCIvPjx0ZXh0IHg9IjYyIiB5PSIyNjAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMzMzMiPlJhaXNlZCByZXRyaWV2YWwgUmVjYWxsQDUgZnJvbSAwLjUyIHRvIDAuNzEgb24gNjAwIGxhYmVsbGVkIHF1ZXJpZXMgd2l0aCBoeWJyaWQgc2VhcmNoLjwvdGV4dD48Y2lyY2xlIGN4PSI1NCIgY3k9IjI3MyIgcj0iMiIgZmlsbD0iIzQ0NCIvPjx0ZXh0IHg9IjYyIiB5PSIyNzciIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMzMzMiPkxvYWQtdGVzdGVkIHRvIDEwayBzZXNzaW9uczsgZml4ZWQgYSBwb29sIGJvdHRsZW5lY2ssIGVycm9ycyAyMSUgLSZndDsgMCUuPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIzMDgiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmNTllMGIiPlByb2plY3RzPC90ZXh0PjxyZWN0IHg9IjQ4IiB5PSIzMTQiIHdpZHRoPSI0OTkiIGhlaWdodD0iMS4yIiBmaWxsPSIjZjU5ZTBiIiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSI1NCIgY3k9IjMyOCIgcj0iMiIgZmlsbD0iIzQ0NCIvPjx0ZXh0IHg9IjYyIiB5PSIzMzIiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMzMzMiPk9wZW4tc291cmNlIGV2YWwgaGFybmVzcyBmb3IgYWdlbnQgdG9vbCBjYWxscyAoMS4yayBHaXRIdWIgc3RhcnMpLjwvdGV4dD48Y2lyY2xlIGN4PSI1NCIgY3k9IjM0NSIgcj0iMiIgZmlsbD0iIzQ0NCIvPjx0ZXh0IHg9IjYyIiB5PSIzNDkiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMzMzMiPkhhY2thdGhvbiB3aW5uZXI6IGRvY3VtZW50LXVuZGVyc3RhbmRpbmcgYWdlbnQgZm9yIHB1YmxpYy1zZWN0b3IgbGV0dGVycy48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjM4MCIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2Y1OWUwYiI+RWR1Y2F0aW9uPC90ZXh0PjxyZWN0IHg9IjQ4IiB5PSIzODYiIHdpZHRoPSI0OTkiIGhlaWdodD0iMS4yIiBmaWxsPSIjZjU5ZTBiIiBvcGFjaXR5PSIuMzUiLz48dGV4dCB4PSI0OCIgeT0iNDA0IiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij5CU2MgQ29tcHV0ZXIgU2NpZW5jZSwgRXhhbXBsZSBVbml2ZXJzaXR5LCAyMDI1IC0gMjAyODwvdGV4dD48dGV4dCB4PSI0OCIgeT0iNDM1IiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZjU5ZTBiIj5Ta2lsbHM8L3RleHQ+PHJlY3QgeD0iNDgiIHk9IjQ0MSIgd2lkdGg9IjQ5OSIgaGVpZ2h0PSIxLjIiIGZpbGw9IiNmNTllMGIiIG9wYWNpdHk9Ii4zNSIvPjx0ZXh0IHg9IjQ4IiB5PSI0NTkiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPlB5dGhvbiwgVHlwZVNjcmlwdCwgRmFzdEFQSSwgTmV4dC5qcywgUG9zdGdyZVNRTCwgRG9ja2VyLCBMYW5nR3JhcGgsIFJBRywgZXZhbHM8L3RleHQ+PC9zdmc+", "cl_img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1OTUiIGhlaWdodD0iODQyIiB2aWV3Qm94PSIwIDAgNTk1IDg0MiIgZm9udC1mYW1pbHk9IkhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNTk1IiBoZWlnaHQ9Ijg0MiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSI1OTUiIGhlaWdodD0iNiIgZmlsbD0iI2Y1OWUwYiIvPjx0ZXh0IHg9IjQ4IiB5PSI3OCIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFkMWIzYSI+QWxleCBEZW1vPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxMDQiIGZvbnQtc2l6ZT0iMTIuNSIgZmlsbD0iI2Y1OWUwYiI+QXBwbGljYXRpb246IEZvdW5kZXImI3gyNztzIEFzc29jaWF0ZSBJbnRlcm4gYXQgS2xhcndlcmsgTGFiczwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMTI0IiBmb250LXNpemU9IjEwLjUiIGZpbGw9IiM3NzciPkJlcmxpbiwgR2VybWFueSAgwrcgIGFsZXhAZXhhbXBsZS5jb20gIMK3ICBnaXRodWIuY29tL2FsZXgtZGVtbzwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMTUwIiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij5EZWFyIE5vcmRsaWNodCBBSSB0ZWFtLDwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMTY3IiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjE4NCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+WW91ciBhZ2VudHMgdGVhbSBuZWVkcyBldmFsdWF0aW9uIHRoYXQgY2F0Y2hlcyByZWdyZXNzaW9ucyBiZWZvcmUgY3VzdG9tZXJzIGRvLjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMjAxIiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij5UaGF0IGlzIHRoZSB3b3JrIEkgaGF2ZSBzaGlwcGVkOiBhbiBldmFsIHN1aXRlIGdhdGluZyBldmVyeSByZWxlYXNlIG9mIGEgNDBrLXVzZXIgTExNIGFwcC48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjIxOCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+PC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIyMzUiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPkluIHRoZSBmaXJzdCB3ZWVrcyBJIHdvdWxkIGV4dGVuZCB5b3VyIHRvb2wtY2FsbCB0ZXN0cyBhbmQgd2lyZSB0aGVtIGludG8gQ0kgLi4uPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIyNTIiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMjY5IiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij5BdmFpbGFibGUgMSBKdW5lIC0gMzEgQXVndXN0LiBLaW5kIHJlZ2FyZHMsIEFsZXggRGVtbzwvdGV4dD48L3N2Zz4=", "cv_path": "/path/to/documents/applications/klarwerk-labs_founder-s-associate-intern/CV_KlarwerkLabs.pdf", "cl_path": "", "cv_pdf": "", "cl_pdf": "", "built": "13 Dec", "facts": [{"doc": "CV", "status": "PASS", "notes": []}, {"doc": "Cover letter", "status": "PASS", "notes": []}], "strat_html": "<h3>Verdict: APPLY-IF-DATES-OK \u00b7 fit 7/10<\/h3>\n<h4>Why this role<\/h4>\n<ul>\n<li>The team&#x27;s stated problem (agent reliability) matches shipped evals work.<\/li>\n<li>Small team, niche stack: fewer applicants with production LLM experience.<\/li>\n<\/ul>\n<h4>Honest gaps<\/h4>\n<ul>\n<li>No Kubernetes in production yet; mentioned as learning goal.<\/li>\n<\/ul>\n<h4>ATS (strategic scorer)<\/h4>\n<table>\n<tr><td><\/td><td>before<\/td><td>after<\/td><\/tr>\n<tr><td>Achievable<\/td><td>82%<\/td><td>100%<\/td><\/tr>\n<tr><td>Raw<\/td><td>61%<\/td><td>74%<\/td><\/tr>\n<\/table>\n<h4>Interview stories<\/h4>\n<ul>\n<li><b>Eval suite<\/b>: regression caught before release (STAR).<\/li>\n<li><b>Load test<\/b>: 10k sessions, pool fix.<\/li>\n<\/ul>", "post_html": "<h2>Founder&#x27;s Associate Intern<\/h2>\n<p><b>Location:<\/b> Munich<\/p>\n<h3>What you&#x27;ll do<\/h3>\n<ul>\n<li>Build and evaluate LLM agents<\/li>\n<li>Ship features end to end<\/li>\n<\/ul>\n<h3>What you bring<\/h3>\n<ul>\n<li>Python, TypeScript<\/li>\n<li>Curiosity and ownership<\/li>\n<\/ul>"}, {"slug": "polaris-grid_software-engineer-intern-energy-", "company": "Polaris Grid", "role": "Software Engineer Intern (Energy)", "loc": "Bremen", "url": "https://example.com/jobs/polaris-grid_software-engineer-intern-energy-", "verdict": "APPLY-IF-DATES-OK", "fit": 7, "deadline": "", "gap": "", "ats": 94, "ats_raw": 70, "kw_match": ["Python", "LLM", "RAG", "AI Agents", "Evaluation"], "kw_add": ["Observability (w2.0)"], "kw_gap": ["Kubernetes (w3.0)"], "cv_img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1OTUiIGhlaWdodD0iODQyIiB2aWV3Qm94PSIwIDAgNTk1IDg0MiIgZm9udC1mYW1pbHk9IkhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNTk1IiBoZWlnaHQ9Ijg0MiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSI1OTUiIGhlaWdodD0iNiIgZmlsbD0iIzEwYjk4MSIvPjx0ZXh0IHg9IjQ4IiB5PSI3OCIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFkMWIzYSI+QWxleCBEZW1vPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxMDQiIGZvbnQtc2l6ZT0iMTIuNSIgZmlsbD0iIzEwYjk4MSI+U29mdHdhcmUgRW5naW5lZXIgSW50ZXJuIChFbmVyZ3kpIGNhbmRpZGF0ZSAgfCAgTExNIGFnZW50cyDCtyBSQUcgwrcgRXZhbHM8L3RleHQ+PHRleHQgeD0iNDgiIHk9IjEyNCIgZm9udC1zaXplPSIxMC41IiBmaWxsPSIjNzc3Ij5CZXJsaW4sIEdlcm1hbnkgIMK3ICBhbGV4QGV4YW1wbGUuY29tICDCtyAgZ2l0aHViLmNvbS9hbGV4LWRlbW88L3RleHQ+PHRleHQgeD0iNDgiIHk9IjE2NCIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzEwYjk4MSI+U3VtbWFyeTwvdGV4dD48cmVjdCB4PSI0OCIgeT0iMTcwIiB3aWR0aD0iNDk5IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzEwYjk4MSIgb3BhY2l0eT0iLjM1Ii8+PHRleHQgeD0iNDgiIHk9IjE4OCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+QUkgZW5naW5lZXIgd2hvIHNoaXBzIExMTSBwcm9kdWN0czogNDBrIHVzZXJzLCBwOTUgMTgwIG1zLCBldmFscyBpbiBDSS48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjIxOSIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzEwYjk4MSI+RXhwZXJpZW5jZTwvdGV4dD48cmVjdCB4PSI0OCIgeT0iMjI1IiB3aWR0aD0iNDk5IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzEwYjk4MSIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNTQiIGN5PSIyMzkiIHI9IjIiIGZpbGw9IiM0NDQiLz48dGV4dCB4PSI2MiIgeT0iMjQzIiBmb250LXNpemU9IjExIiBmaWxsPSIjMzMzIj5DdXQgc3VwcG9ydCByZXNvbHV0aW9uIHRpbWUgMzglIGJ5IGJ1aWxkaW5nIGEgUkFHIGFzc2lzdGFudCAoTGFuZ0dyYXBoLCBwZ3ZlY3RvcikuPC90ZXh0PjxjaXJjbGUgY3g9IjU0IiBjeT0iMjU2IiByPSIyIiBmaWxsPSIjNDQ0Ii8+PHRleHQgeD0iNjIiIHk9IjI2MCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzMyI+UmFpc2VkIHJldHJpZXZhbCBSZWNhbGxANSBmcm9tIDAuNTIgdG8gMC43MSBvbiA2MDAgbGFiZWxsZWQgcXVlcmllcyB3aXRoIGh5YnJpZCBzZWFyY2guPC90ZXh0PjxjaXJjbGUgY3g9IjU0IiBjeT0iMjczIiByPSIyIiBmaWxsPSIjNDQ0Ii8+PHRleHQgeD0iNjIiIHk9IjI3NyIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzMyI+TG9hZC10ZXN0ZWQgdG8gMTBrIHNlc3Npb25zOyBmaXhlZCBhIHBvb2wgYm90dGxlbmVjaywgZXJyb3JzIDIxJSAtJmd0OyAwJS48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjMwOCIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzEwYjk4MSI+UHJvamVjdHM8L3RleHQ+PHJlY3QgeD0iNDgiIHk9IjMxNCIgd2lkdGg9IjQ5OSIgaGVpZ2h0PSIxLjIiIGZpbGw9IiMxMGI5ODEiIG9wYWNpdHk9Ii4zNSIvPjxjaXJjbGUgY3g9IjU0IiBjeT0iMzI4IiByPSIyIiBmaWxsPSIjNDQ0Ii8+PHRleHQgeD0iNjIiIHk9IjMzMiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzMyI+T3Blbi1zb3VyY2UgZXZhbCBoYXJuZXNzIGZvciBhZ2VudCB0b29sIGNhbGxzICgxLjJrIEdpdEh1YiBzdGFycykuPC90ZXh0PjxjaXJjbGUgY3g9IjU0IiBjeT0iMzQ1IiByPSIyIiBmaWxsPSIjNDQ0Ii8+PHRleHQgeD0iNjIiIHk9IjM0OSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzMyI+SGFja2F0aG9uIHdpbm5lcjogZG9jdW1lbnQtdW5kZXJzdGFuZGluZyBhZ2VudCBmb3IgcHVibGljLXNlY3RvciBsZXR0ZXJzLjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMzgwIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTBiOTgxIj5FZHVjYXRpb248L3RleHQ+PHJlY3QgeD0iNDgiIHk9IjM4NiIgd2lkdGg9IjQ5OSIgaGVpZ2h0PSIxLjIiIGZpbGw9IiMxMGI5ODEiIG9wYWNpdHk9Ii4zNSIvPjx0ZXh0IHg9IjQ4IiB5PSI0MDQiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPkJTYyBDb21wdXRlciBTY2llbmNlLCBFeGFtcGxlIFVuaXZlcnNpdHksIDIwMjUgLSAyMDI4PC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSI0MzUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMGI5ODEiPlNraWxsczwvdGV4dD48cmVjdCB4PSI0OCIgeT0iNDQxIiB3aWR0aD0iNDk5IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzEwYjk4MSIgb3BhY2l0eT0iLjM1Ii8+PHRleHQgeD0iNDgiIHk9IjQ1OSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+UHl0aG9uLCBUeXBlU2NyaXB0LCBGYXN0QVBJLCBOZXh0LmpzLCBQb3N0Z3JlU1FMLCBEb2NrZXIsIExhbmdHcmFwaCwgUkFHLCBldmFsczwvdGV4dD48L3N2Zz4=", "cl_img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1OTUiIGhlaWdodD0iODQyIiB2aWV3Qm94PSIwIDAgNTk1IDg0MiIgZm9udC1mYW1pbHk9IkhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNTk1IiBoZWlnaHQ9Ijg0MiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSI1OTUiIGhlaWdodD0iNiIgZmlsbD0iIzEwYjk4MSIvPjx0ZXh0IHg9IjQ4IiB5PSI3OCIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFkMWIzYSI+QWxleCBEZW1vPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxMDQiIGZvbnQtc2l6ZT0iMTIuNSIgZmlsbD0iIzEwYjk4MSI+QXBwbGljYXRpb246IFNvZnR3YXJlIEVuZ2luZWVyIEludGVybiAoRW5lcmd5KSBhdCBQb2xhcmlzIEdyaWQ8L3RleHQ+PHRleHQgeD0iNDgiIHk9IjEyNCIgZm9udC1zaXplPSIxMC41IiBmaWxsPSIjNzc3Ij5CZXJsaW4sIEdlcm1hbnkgIMK3ICBhbGV4QGV4YW1wbGUuY29tICDCtyAgZ2l0aHViLmNvbS9hbGV4LWRlbW88L3RleHQ+PHRleHQgeD0iNDgiIHk9IjE1MCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+RGVhciBOb3JkbGljaHQgQUkgdGVhbSw8L3RleHQ+PHRleHQgeD0iNDgiIHk9IjE2NyIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+PC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxODQiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPllvdXIgYWdlbnRzIHRlYW0gbmVlZHMgZXZhbHVhdGlvbiB0aGF0IGNhdGNoZXMgcmVncmVzc2lvbnMgYmVmb3JlIGN1c3RvbWVycyBkby48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjIwMSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+VGhhdCBpcyB0aGUgd29yayBJIGhhdmUgc2hpcHBlZDogYW4gZXZhbCBzdWl0ZSBnYXRpbmcgZXZlcnkgcmVsZWFzZSBvZiBhIDQway11c2VyIExMTSBhcHAuPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIyMTgiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMjM1IiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij5JbiB0aGUgZmlyc3Qgd2Vla3MgSSB3b3VsZCBleHRlbmQgeW91ciB0b29sLWNhbGwgdGVzdHMgYW5kIHdpcmUgdGhlbSBpbnRvIENJIC4uLjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMjUyIiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjI2OSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+QXZhaWxhYmxlIDEgSnVuZSAtIDMxIEF1Z3VzdC4gS2luZCByZWdhcmRzLCBBbGV4IERlbW88L3RleHQ+PC9zdmc+", "cv_path": "/path/to/documents/applications/polaris-grid_software-engineer-intern-energy-/CV_PolarisGrid.pdf", "cl_path": "", "cv_pdf": "", "cl_pdf": "", "built": "13 Dec", "facts": [{"doc": "CV", "status": "PASS", "notes": []}, {"doc": "Cover letter", "status": "PASS", "notes": []}], "strat_html": "<h3>Verdict: APPLY-IF-DATES-OK \u00b7 fit 7/10<\/h3>\n<h4>Why this role<\/h4>\n<ul>\n<li>The team&#x27;s stated problem (agent reliability) matches shipped evals work.<\/li>\n<li>Small team, niche stack: fewer applicants with production LLM experience.<\/li>\n<\/ul>\n<h4>Honest gaps<\/h4>\n<ul>\n<li>No Kubernetes in production yet; mentioned as learning goal.<\/li>\n<\/ul>\n<h4>ATS (strategic scorer)<\/h4>\n<table>\n<tr><td><\/td><td>before<\/td><td>after<\/td><\/tr>\n<tr><td>Achievable<\/td><td>82%<\/td><td>94%<\/td><\/tr>\n<tr><td>Raw<\/td><td>61%<\/td><td>70%<\/td><\/tr>\n<\/table>\n<h4>Interview stories<\/h4>\n<ul>\n<li><b>Eval suite<\/b>: regression caught before release (STAR).<\/li>\n<li><b>Load test<\/b>: 10k sessions, pool fix.<\/li>\n<\/ul>", "post_html": "<h2>Software Engineer Intern (Energy)<\/h2>\n<p><b>Location:<\/b> Bremen<\/p>\n<h3>What you&#x27;ll do<\/h3>\n<ul>\n<li>Build and evaluate LLM agents<\/li>\n<li>Ship features end to end<\/li>\n<\/ul>\n<h3>What you bring<\/h3>\n<ul>\n<li>Python, TypeScript<\/li>\n<li>Curiosity and ownership<\/li>\n<\/ul>"}, {"slug": "atlas-insurance-tech_genai-consulting-intern", "company": "Atlas Insurance Tech", "role": "GenAI Consulting Intern", "loc": "Cologne", "url": "https://example.com/jobs/atlas-insurance-tech_genai-consulting-intern", "verdict": "APPLY-IF-DATES-OK", "fit": 6, "deadline": "", "gap": "Kubernetes not yet in production", "ats": 100, "ats_raw": 66, "kw_match": ["Python", "LLM", "RAG", "AI Agents", "Evaluation", "FastAPI"], "kw_add": [], "kw_gap": ["Kubernetes (w3.0)", "Go (w1.0)"], "cv_img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1OTUiIGhlaWdodD0iODQyIiB2aWV3Qm94PSIwIDAgNTk1IDg0MiIgZm9udC1mYW1pbHk9IkhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNTk1IiBoZWlnaHQ9Ijg0MiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSI1OTUiIGhlaWdodD0iNiIgZmlsbD0iIzhiNWNmNiIvPjx0ZXh0IHg9IjQ4IiB5PSI3OCIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFkMWIzYSI+QWxleCBEZW1vPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxMDQiIGZvbnQtc2l6ZT0iMTIuNSIgZmlsbD0iIzhiNWNmNiI+R2VuQUkgQ29uc3VsdGluZyBJbnRlcm4gY2FuZGlkYXRlICB8ICBMTE0gYWdlbnRzIMK3IFJBRyDCtyBFdmFsczwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMTI0IiBmb250LXNpemU9IjEwLjUiIGZpbGw9IiM3NzciPkJlcmxpbiwgR2VybWFueSAgwrcgIGFsZXhAZXhhbXBsZS5jb20gIMK3ICBnaXRodWIuY29tL2FsZXgtZGVtbzwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMTY0IiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjOGI1Y2Y2Ij5TdW1tYXJ5PC90ZXh0PjxyZWN0IHg9IjQ4IiB5PSIxNzAiIHdpZHRoPSI0OTkiIGhlaWdodD0iMS4yIiBmaWxsPSIjOGI1Y2Y2IiBvcGFjaXR5PSIuMzUiLz48dGV4dCB4PSI0OCIgeT0iMTg4IiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij5BSSBlbmdpbmVlciB3aG8gc2hpcHMgTExNIHByb2R1Y3RzOiA0MGsgdXNlcnMsIHA5NSAxODAgbXMsIGV2YWxzIGluIENJLjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMjE5IiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjOGI1Y2Y2Ij5FeHBlcmllbmNlPC90ZXh0PjxyZWN0IHg9IjQ4IiB5PSIyMjUiIHdpZHRoPSI0OTkiIGhlaWdodD0iMS4yIiBmaWxsPSIjOGI1Y2Y2IiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSI1NCIgY3k9IjIzOSIgcj0iMiIgZmlsbD0iIzQ0NCIvPjx0ZXh0IHg9IjYyIiB5PSIyNDMiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMzMzMiPkN1dCBzdXBwb3J0IHJlc29sdXRpb24gdGltZSAzOCUgYnkgYnVpbGRpbmcgYSBSQUcgYXNzaXN0YW50IChMYW5nR3JhcGgsIHBndmVjdG9yKS48L3RleHQ+PGNpcmNsZSBjeD0iNTQiIGN5PSIyNTYiIHI9IjIiIGZpbGw9IiM0NDQiLz48dGV4dCB4PSI2MiIgeT0iMjYwIiBmb250LXNpemU9IjExIiBmaWxsPSIjMzMzIj5SYWlzZWQgcmV0cmlldmFsIFJlY2FsbEA1IGZyb20gMC41MiB0byAwLjcxIG9uIDYwMCBsYWJlbGxlZCBxdWVyaWVzIHdpdGggaHlicmlkIHNlYXJjaC48L3RleHQ+PGNpcmNsZSBjeD0iNTQiIGN5PSIyNzMiIHI9IjIiIGZpbGw9IiM0NDQiLz48dGV4dCB4PSI2MiIgeT0iMjc3IiBmb250LXNpemU9IjExIiBmaWxsPSIjMzMzIj5Mb2FkLXRlc3RlZCB0byAxMGsgc2Vzc2lvbnM7IGZpeGVkIGEgcG9vbCBib3R0bGVuZWNrLCBlcnJvcnMgMjElIC0mZ3Q7IDAlLjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMzA4IiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjOGI1Y2Y2Ij5Qcm9qZWN0czwvdGV4dD48cmVjdCB4PSI0OCIgeT0iMzE0IiB3aWR0aD0iNDk5IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzhiNWNmNiIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNTQiIGN5PSIzMjgiIHI9IjIiIGZpbGw9IiM0NDQiLz48dGV4dCB4PSI2MiIgeT0iMzMyIiBmb250LXNpemU9IjExIiBmaWxsPSIjMzMzIj5PcGVuLXNvdXJjZSBldmFsIGhhcm5lc3MgZm9yIGFnZW50IHRvb2wgY2FsbHMgKDEuMmsgR2l0SHViIHN0YXJzKS48L3RleHQ+PGNpcmNsZSBjeD0iNTQiIGN5PSIzNDUiIHI9IjIiIGZpbGw9IiM0NDQiLz48dGV4dCB4PSI2MiIgeT0iMzQ5IiBmb250LXNpemU9IjExIiBmaWxsPSIjMzMzIj5IYWNrYXRob24gd2lubmVyOiBkb2N1bWVudC11bmRlcnN0YW5kaW5nIGFnZW50IGZvciBwdWJsaWMtc2VjdG9yIGxldHRlcnMuPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIzODAiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiM4YjVjZjYiPkVkdWNhdGlvbjwvdGV4dD48cmVjdCB4PSI0OCIgeT0iMzg2IiB3aWR0aD0iNDk5IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzhiNWNmNiIgb3BhY2l0eT0iLjM1Ii8+PHRleHQgeD0iNDgiIHk9IjQwNCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+QlNjIENvbXB1dGVyIFNjaWVuY2UsIEV4YW1wbGUgVW5pdmVyc2l0eSwgMjAyNSAtIDIwMjg8L3RleHQ+PHRleHQgeD0iNDgiIHk9IjQzNSIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzhiNWNmNiI+U2tpbGxzPC90ZXh0PjxyZWN0IHg9IjQ4IiB5PSI0NDEiIHdpZHRoPSI0OTkiIGhlaWdodD0iMS4yIiBmaWxsPSIjOGI1Y2Y2IiBvcGFjaXR5PSIuMzUiLz48dGV4dCB4PSI0OCIgeT0iNDU5IiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij5QeXRob24sIFR5cGVTY3JpcHQsIEZhc3RBUEksIE5leHQuanMsIFBvc3RncmVTUUwsIERvY2tlciwgTGFuZ0dyYXBoLCBSQUcsIGV2YWxzPC90ZXh0Pjwvc3ZnPg==", "cl_img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1OTUiIGhlaWdodD0iODQyIiB2aWV3Qm94PSIwIDAgNTk1IDg0MiIgZm9udC1mYW1pbHk9IkhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNTk1IiBoZWlnaHQ9Ijg0MiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSI1OTUiIGhlaWdodD0iNiIgZmlsbD0iIzhiNWNmNiIvPjx0ZXh0IHg9IjQ4IiB5PSI3OCIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFkMWIzYSI+QWxleCBEZW1vPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxMDQiIGZvbnQtc2l6ZT0iMTIuNSIgZmlsbD0iIzhiNWNmNiI+QXBwbGljYXRpb246IEdlbkFJIENvbnN1bHRpbmcgSW50ZXJuIGF0IEF0bGFzIEluc3VyYW5jZSBUZWNoPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxMjQiIGZvbnQtc2l6ZT0iMTAuNSIgZmlsbD0iIzc3NyI+QmVybGluLCBHZXJtYW55ICDCtyAgYWxleEBleGFtcGxlLmNvbSAgwrcgIGdpdGh1Yi5jb20vYWxleC1kZW1vPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxNTAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPkRlYXIgTm9yZGxpY2h0IEFJIHRlYW0sPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxNjciIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMTg0IiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij5Zb3VyIGFnZW50cyB0ZWFtIG5lZWRzIGV2YWx1YXRpb24gdGhhdCBjYXRjaGVzIHJlZ3Jlc3Npb25zIGJlZm9yZSBjdXN0b21lcnMgZG8uPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIyMDEiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPlRoYXQgaXMgdGhlIHdvcmsgSSBoYXZlIHNoaXBwZWQ6IGFuIGV2YWwgc3VpdGUgZ2F0aW5nIGV2ZXJ5IHJlbGVhc2Ugb2YgYSA0MGstdXNlciBMTE0gYXBwLjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMjE4IiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjIzNSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+SW4gdGhlIGZpcnN0IHdlZWtzIEkgd291bGQgZXh0ZW5kIHlvdXIgdG9vbC1jYWxsIHRlc3RzIGFuZCB3aXJlIHRoZW0gaW50byBDSSAuLi48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjI1MiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+PC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIyNjkiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPkF2YWlsYWJsZSAxIEp1bmUgLSAzMSBBdWd1c3QuIEtpbmQgcmVnYXJkcywgQWxleCBEZW1vPC90ZXh0Pjwvc3ZnPg==", "cv_path": "/path/to/documents/applications/atlas-insurance-tech_genai-consulting-intern/CV_AtlasInsuranceTech.pdf", "cl_path": "", "cv_pdf": "", "cl_pdf": "", "built": "13 Dec", "facts": [{"doc": "CV", "status": "PASS", "notes": []}, {"doc": "Cover letter", "status": "PASS", "notes": []}], "strat_html": "<h3>Verdict: APPLY-IF-DATES-OK \u00b7 fit 6/10<\/h3>\n<h4>Why this role<\/h4>\n<ul>\n<li>The team&#x27;s stated problem (agent reliability) matches shipped evals work.<\/li>\n<li>Small team, niche stack: fewer applicants with production LLM experience.<\/li>\n<\/ul>\n<h4>Honest gaps<\/h4>\n<ul>\n<li>No Kubernetes in production yet; mentioned as learning goal.<\/li>\n<\/ul>\n<h4>ATS (strategic scorer)<\/h4>\n<table>\n<tr><td><\/td><td>before<\/td><td>after<\/td><\/tr>\n<tr><td>Achievable<\/td><td>82%<\/td><td>100%<\/td><\/tr>\n<tr><td>Raw<\/td><td>61%<\/td><td>66%<\/td><\/tr>\n<\/table>\n<h4>Interview stories<\/h4>\n<ul>\n<li><b>Eval suite<\/b>: regression caught before release (STAR).<\/li>\n<li><b>Load test<\/b>: 10k sessions, pool fix.<\/li>\n<\/ul>", "post_html": "<h2>GenAI Consulting Intern<\/h2>\n<p><b>Location:<\/b> Cologne<\/p>\n<h3>What you&#x27;ll do<\/h3>\n<ul>\n<li>Build and evaluate LLM agents<\/li>\n<li>Ship features end to end<\/li>\n<\/ul>\n<h3>What you bring<\/h3>\n<ul>\n<li>Python, TypeScript<\/li>\n<li>Curiosity and ownership<\/li>\n<\/ul>"}, {"slug": "vela-mobility_frontend-intern-react-", "company": "Vela Mobility", "role": "Frontend Intern (React)", "loc": "Berlin", "url": "https://example.com/jobs/vela-mobility_frontend-intern-react-", "verdict": "APPLY", "fit": 6, "deadline": "Closes 15 Jan", "gap": "", "ats": 100, "ats_raw": 78, "kw_match": ["Python", "LLM", "RAG", "AI Agents", "Evaluation", "FastAPI", "PostgreSQL"], "kw_add": [], "kw_gap": ["Kubernetes (w3.0)"], "cv_img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1OTUiIGhlaWdodD0iODQyIiB2aWV3Qm94PSIwIDAgNTk1IDg0MiIgZm9udC1mYW1pbHk9IkhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNTk1IiBoZWlnaHQ9Ijg0MiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSI1OTUiIGhlaWdodD0iNiIgZmlsbD0iI2VjNDg5OSIvPjx0ZXh0IHg9IjQ4IiB5PSI3OCIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFkMWIzYSI+QWxleCBEZW1vPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxMDQiIGZvbnQtc2l6ZT0iMTIuNSIgZmlsbD0iI2VjNDg5OSI+RnJvbnRlbmQgSW50ZXJuIChSZWFjdCkgY2FuZGlkYXRlICB8ICBMTE0gYWdlbnRzIMK3IFJBRyDCtyBFdmFsczwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMTI0IiBmb250LXNpemU9IjEwLjUiIGZpbGw9IiM3NzciPkJlcmxpbiwgR2VybWFueSAgwrcgIGFsZXhAZXhhbXBsZS5jb20gIMK3ICBnaXRodWIuY29tL2FsZXgtZGVtbzwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMTY0IiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZWM0ODk5Ij5TdW1tYXJ5PC90ZXh0PjxyZWN0IHg9IjQ4IiB5PSIxNzAiIHdpZHRoPSI0OTkiIGhlaWdodD0iMS4yIiBmaWxsPSIjZWM0ODk5IiBvcGFjaXR5PSIuMzUiLz48dGV4dCB4PSI0OCIgeT0iMTg4IiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij5BSSBlbmdpbmVlciB3aG8gc2hpcHMgTExNIHByb2R1Y3RzOiA0MGsgdXNlcnMsIHA5NSAxODAgbXMsIGV2YWxzIGluIENJLjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMjE5IiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZWM0ODk5Ij5FeHBlcmllbmNlPC90ZXh0PjxyZWN0IHg9IjQ4IiB5PSIyMjUiIHdpZHRoPSI0OTkiIGhlaWdodD0iMS4yIiBmaWxsPSIjZWM0ODk5IiBvcGFjaXR5PSIuMzUiLz48Y2lyY2xlIGN4PSI1NCIgY3k9IjIzOSIgcj0iMiIgZmlsbD0iIzQ0NCIvPjx0ZXh0IHg9IjYyIiB5PSIyNDMiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMzMzMiPkN1dCBzdXBwb3J0IHJlc29sdXRpb24gdGltZSAzOCUgYnkgYnVpbGRpbmcgYSBSQUcgYXNzaXN0YW50IChMYW5nR3JhcGgsIHBndmVjdG9yKS48L3RleHQ+PGNpcmNsZSBjeD0iNTQiIGN5PSIyNTYiIHI9IjIiIGZpbGw9IiM0NDQiLz48dGV4dCB4PSI2MiIgeT0iMjYwIiBmb250LXNpemU9IjExIiBmaWxsPSIjMzMzIj5SYWlzZWQgcmV0cmlldmFsIFJlY2FsbEA1IGZyb20gMC41MiB0byAwLjcxIG9uIDYwMCBsYWJlbGxlZCBxdWVyaWVzIHdpdGggaHlicmlkIHNlYXJjaC48L3RleHQ+PGNpcmNsZSBjeD0iNTQiIGN5PSIyNzMiIHI9IjIiIGZpbGw9IiM0NDQiLz48dGV4dCB4PSI2MiIgeT0iMjc3IiBmb250LXNpemU9IjExIiBmaWxsPSIjMzMzIj5Mb2FkLXRlc3RlZCB0byAxMGsgc2Vzc2lvbnM7IGZpeGVkIGEgcG9vbCBib3R0bGVuZWNrLCBlcnJvcnMgMjElIC0mZ3Q7IDAlLjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMzA4IiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZWM0ODk5Ij5Qcm9qZWN0czwvdGV4dD48cmVjdCB4PSI0OCIgeT0iMzE0IiB3aWR0aD0iNDk5IiBoZWlnaHQ9IjEuMiIgZmlsbD0iI2VjNDg5OSIgb3BhY2l0eT0iLjM1Ii8+PGNpcmNsZSBjeD0iNTQiIGN5PSIzMjgiIHI9IjIiIGZpbGw9IiM0NDQiLz48dGV4dCB4PSI2MiIgeT0iMzMyIiBmb250LXNpemU9IjExIiBmaWxsPSIjMzMzIj5PcGVuLXNvdXJjZSBldmFsIGhhcm5lc3MgZm9yIGFnZW50IHRvb2wgY2FsbHMgKDEuMmsgR2l0SHViIHN0YXJzKS48L3RleHQ+PGNpcmNsZSBjeD0iNTQiIGN5PSIzNDUiIHI9IjIiIGZpbGw9IiM0NDQiLz48dGV4dCB4PSI2MiIgeT0iMzQ5IiBmb250LXNpemU9IjExIiBmaWxsPSIjMzMzIj5IYWNrYXRob24gd2lubmVyOiBkb2N1bWVudC11bmRlcnN0YW5kaW5nIGFnZW50IGZvciBwdWJsaWMtc2VjdG9yIGxldHRlcnMuPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIzODAiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNlYzQ4OTkiPkVkdWNhdGlvbjwvdGV4dD48cmVjdCB4PSI0OCIgeT0iMzg2IiB3aWR0aD0iNDk5IiBoZWlnaHQ9IjEuMiIgZmlsbD0iI2VjNDg5OSIgb3BhY2l0eT0iLjM1Ii8+PHRleHQgeD0iNDgiIHk9IjQwNCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+QlNjIENvbXB1dGVyIFNjaWVuY2UsIEV4YW1wbGUgVW5pdmVyc2l0eSwgMjAyNSAtIDIwMjg8L3RleHQ+PHRleHQgeD0iNDgiIHk9IjQzNSIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2VjNDg5OSI+U2tpbGxzPC90ZXh0PjxyZWN0IHg9IjQ4IiB5PSI0NDEiIHdpZHRoPSI0OTkiIGhlaWdodD0iMS4yIiBmaWxsPSIjZWM0ODk5IiBvcGFjaXR5PSIuMzUiLz48dGV4dCB4PSI0OCIgeT0iNDU5IiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij5QeXRob24sIFR5cGVTY3JpcHQsIEZhc3RBUEksIE5leHQuanMsIFBvc3RncmVTUUwsIERvY2tlciwgTGFuZ0dyYXBoLCBSQUcsIGV2YWxzPC90ZXh0Pjwvc3ZnPg==", "cl_img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1OTUiIGhlaWdodD0iODQyIiB2aWV3Qm94PSIwIDAgNTk1IDg0MiIgZm9udC1mYW1pbHk9IkhlbHZldGljYSxBcmlhbCxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNTk1IiBoZWlnaHQ9Ijg0MiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHdpZHRoPSI1OTUiIGhlaWdodD0iNiIgZmlsbD0iI2VjNDg5OSIvPjx0ZXh0IHg9IjQ4IiB5PSI3OCIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFkMWIzYSI+QWxleCBEZW1vPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxMDQiIGZvbnQtc2l6ZT0iMTIuNSIgZmlsbD0iI2VjNDg5OSI+QXBwbGljYXRpb246IEZyb250ZW5kIEludGVybiAoUmVhY3QpIGF0IFZlbGEgTW9iaWxpdHk8L3RleHQ+PHRleHQgeD0iNDgiIHk9IjEyNCIgZm9udC1zaXplPSIxMC41IiBmaWxsPSIjNzc3Ij5CZXJsaW4sIEdlcm1hbnkgIMK3ICBhbGV4QGV4YW1wbGUuY29tICDCtyAgZ2l0aHViLmNvbS9hbGV4LWRlbW88L3RleHQ+PHRleHQgeD0iNDgiIHk9IjE1MCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+RGVhciBOb3JkbGljaHQgQUkgdGVhbSw8L3RleHQ+PHRleHQgeD0iNDgiIHk9IjE2NyIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+PC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIxODQiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPllvdXIgYWdlbnRzIHRlYW0gbmVlZHMgZXZhbHVhdGlvbiB0aGF0IGNhdGNoZXMgcmVncmVzc2lvbnMgYmVmb3JlIGN1c3RvbWVycyBkby48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjIwMSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+VGhhdCBpcyB0aGUgd29yayBJIGhhdmUgc2hpcHBlZDogYW4gZXZhbCBzdWl0ZSBnYXRpbmcgZXZlcnkgcmVsZWFzZSBvZiBhIDQway11c2VyIExMTSBhcHAuPC90ZXh0Pjx0ZXh0IHg9IjQ4IiB5PSIyMTgiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMjM1IiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij5JbiB0aGUgZmlyc3Qgd2Vla3MgSSB3b3VsZCBleHRlbmQgeW91ciB0b29sLWNhbGwgdGVzdHMgYW5kIHdpcmUgdGhlbSBpbnRvIENJIC4uLjwvdGV4dD48dGV4dCB4PSI0OCIgeT0iMjUyIiBmb250LXNpemU9IjExIiBmaWxsPSIjNTU1Ij48L3RleHQ+PHRleHQgeD0iNDgiIHk9IjI2OSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+QXZhaWxhYmxlIDEgSnVuZSAtIDMxIEF1Z3VzdC4gS2luZCByZWdhcmRzLCBBbGV4IERlbW88L3RleHQ+PC9zdmc+", "cv_path": "/path/to/documents/applications/vela-mobility_frontend-intern-react-/CV_VelaMobility.pdf", "cl_path": "", "cv_pdf": "", "cl_pdf": "", "built": "13 Dec", "facts": [{"doc": "CV", "status": "PASS", "notes": []}, {"doc": "Cover letter", "status": "PASS", "notes": []}], "strat_html": "<h3>Verdict: APPLY \u00b7 fit 6/10<\/h3>\n<h4>Why this role<\/h4>\n<ul>\n<li>The team&#x27;s stated problem (agent reliability) matches shipped evals work.<\/li>\n<li>Small team, niche stack: fewer applicants with production LLM experience.<\/li>\n<\/ul>\n<h4>Honest gaps<\/h4>\n<ul>\n<li>No Kubernetes in production yet; mentioned as learning goal.<\/li>\n<\/ul>\n<h4>ATS (strategic scorer)<\/h4>\n<table>\n<tr><td><\/td><td>before<\/td><td>after<\/td><\/tr>\n<tr><td>Achievable<\/td><td>82%<\/td><td>100%<\/td><\/tr>\n<tr><td>Raw<\/td><td>61%<\/td><td>78%<\/td><\/tr>\n<\/table>\n<h4>Interview stories<\/h4>\n<ul>\n<li><b>Eval suite<\/b>: regression caught before release (STAR).<\/li>\n<li><b>Load test<\/b>: 10k sessions, pool fix.<\/li>\n<\/ul>", "post_html": "<h2>Frontend Intern (React)<\/h2>\n<p><b>Location:<\/b> Berlin<\/p>\n<h3>What you&#x27;ll do<\/h3>\n<ul>\n<li>Build and evaluate LLM agents<\/li>\n<li>Ship features end to end<\/li>\n<\/ul>\n<h3>What you bring<\/h3>\n<ul>\n<li>Python, TypeScript<\/li>\n<li>Curiosity and ownership<\/li>\n<\/ul>"}, {"slug": "orbit-quantum_research-intern-quantum-ml", "company": "Orbit Quantum", "role": "Research Intern, Quantum ML", "loc": "Munich", "url": "https://example.com/jobs/orbit-quantum_research-intern-quantum-ml", "verdict": "SKIP", "fit": 4, "deadline": "", "gap": "Requires 6 months full time", "ats": null, "ats_raw": null, "kw_match": [], "kw_add": [], "kw_gap": [], "cv_img": "", "cl_img": "", "cv_path": "/path/to/documents/applications/orbit-quantum_research-intern-quantum-ml/CV_OrbitQuantum.pdf", "cl_path": "", "cv_pdf": "", "cl_pdf": "", "built": "13 Dec", "facts": [], "strat_html": "<h3>Verdict: SKIP \u00b7 fit 4/10<\/h3>\n<h4>Why this role<\/h4>\n<ul>\n<li>The team&#x27;s stated problem (agent reliability) matches shipped evals work.<\/li>\n<li>Small team, niche stack: fewer applicants with production LLM experience.<\/li>\n<\/ul>\n<h4>Honest gaps<\/h4>\n<ul>\n<li>Requires a 6-month full-time internship.<\/li>\n<\/ul>\n<h4>ATS (strategic scorer)<\/h4>\n<table>\n<tr><td><\/td><td>before<\/td><td>after<\/td><\/tr>\n<tr><td>Achievable<\/td><td>82%<\/td><td>-%<\/td><\/tr>\n<tr><td>Raw<\/td><td>61%<\/td><td>-%<\/td><\/tr>\n<\/table>\n<h4>Interview stories<\/h4>\n<ul>\n<li><b>Eval suite<\/b>: regression caught before release (STAR).<\/li>\n<li><b>Load test<\/b>: 10k sessions, pool fix.<\/li>\n<\/ul>", "post_html": "<h2>Research Intern, Quantum ML<\/h2>\n<p><b>Location:<\/b> Munich<\/p>\n<h3>What you&#x27;ll do<\/h3>\n<ul>\n<li>Build and evaluate LLM agents<\/li>\n<li>Ship features end to end<\/li>\n<\/ul>\n<h3>What you bring<\/h3>\n<ul>\n<li>Python, TypeScript<\/li>\n<li>Curiosity and ownership<\/li>\n<\/ul>"}], "screened": [{"company": "Nordlicht AI", "title": "AI Engineering Intern (Agents)", "loc": "Berlin", "verdict": "PASS", "why": "fits dates, paid, English", "src": "demo", "url": ""}, {"company": "Hafenwerk Robotics", "title": "Working Student ML Platform", "loc": "Hamburg", "verdict": "PASS", "why": "fits dates, paid, English", "src": "demo", "url": ""}, {"company": "Fjord Data", "title": "Data Science Intern", "loc": "Remote (Germany)", "verdict": "PASS", "why": "fits dates, paid, English", "src": "demo", "url": ""}, {"company": "Klarwerk Labs", "title": "Founder's Associate Intern", "loc": "Munich", "verdict": "PASS", "why": "fits dates, paid, English", "src": "demo", "url": ""}, {"company": "Polaris Grid", "title": "Software Engineer Intern (Energy)", "loc": "Bremen", "verdict": "PASS", "why": "fits dates, paid, English", "src": "demo", "url": ""}, {"company": "Atlas Insurance Tech", "title": "GenAI Consulting Intern", "loc": "Cologne", "verdict": "PASS", "why": "fits dates, paid, English", "src": "demo", "url": ""}, {"company": "Vela Mobility", "title": "Frontend Intern (React)", "loc": "Berlin", "verdict": "PASS", "why": "fits dates, paid, English", "src": "demo", "url": ""}, {"company": "Orbit Quantum", "title": "Research Intern, Quantum ML", "loc": "Munich", "verdict": "FAIL", "why": "6 months minimum", "src": "demo", "url": ""}, {"company": "Example Corp 1", "title": "Intern", "loc": "Germany", "verdict": "FLAG", "why": "start date unclear", "src": "demo", "url": ""}, {"company": "Example Corp 2", "title": "Intern", "loc": "Germany", "verdict": "CLOSED", "why": "posting closed", "src": "demo", "url": ""}, {"company": "Example Corp 3", "title": "Intern", "loc": "Germany", "verdict": "FAIL", "why": "C1 German required", "src": "demo", "url": ""}, {"company": "Example Corp 4", "title": "Intern", "loc": "Germany", "verdict": "FLAG", "why": "start date unclear", "src": "demo", "url": ""}, {"company": "Example Corp 5", "title": "Intern", "loc": "Germany", "verdict": "CLOSED", "why": "posting closed", "src": "demo", "url": ""}, {"company": "Example Corp 6", "title": "Intern", "loc": "Germany", "verdict": "FAIL", "why": "C1 German required", "src": "demo", "url": ""}, {"company": "Example Corp 7", "title": "Intern", "loc": "Germany", "verdict": "FLAG", "why": "start date unclear", "src": "demo", "url": ""}, {"company": "Example Corp 8", "title": "Intern", "loc": "Germany", "verdict": "CLOSED", "why": "posting closed", "src": "demo", "url": ""}, {"company": "Example Corp 9", "title": "Intern", "loc": "Germany", "verdict": "FAIL", "why": "C1 German required", "src": "demo", "url": ""}, {"company": "Example Corp 10", "title": "Intern", "loc": "Germany", "verdict": "FLAG", "why": "start date unclear", "src": "demo", "url": ""}, {"company": "Example Corp 11", "title": "Intern", "loc": "Germany", "verdict": "CLOSED", "why": "posting closed", "src": "demo", "url": ""}, {"company": "Example Corp 12", "title": "Intern", "loc": "Germany", "verdict": "FAIL", "why": "C1 German required", "src": "demo", "url": ""}, {"company": "Example Corp 13", "title": "Intern", "loc": "Germany", "verdict": "FLAG", "why": "start date unclear", "src": "demo", "url": ""}, {"company": "Example Corp 14", "title": "Intern", "loc": "Germany", "verdict": "CLOSED", "why": "posting closed", "src": "demo", "url": ""}, {"company": "Example Corp 15", "title": "Intern", "loc": "Germany", "verdict": "FAIL", "why": "C1 German required", "src": "demo", "url": ""}, {"company": "Example Corp 16", "title": "Intern", "loc": "Germany", "verdict": "FLAG", "why": "start date unclear", "src": "demo", "url": ""}, {"company": "Example Corp 17", "title": "Intern", "loc": "Germany", "verdict": "CLOSED", "why": "posting closed", "src": "demo", "url": ""}, {"company": "Example Corp 18", "title": "Intern", "loc": "Germany", "verdict": "FAIL", "why": "C1 German required", "src": "demo", "url": ""}, {"company": "Example Corp 19", "title": "Intern", "loc": "Germany", "verdict": "FLAG", "why": "start date unclear", "src": "demo", "url": ""}, {"company": "Example Corp 20", "title": "Intern", "loc": "Germany", "verdict": "CLOSED", "why": "posting closed", "src": "demo", "url": ""}, {"company": "Example Corp 21", "title": "Intern", "loc": "Germany", "verdict": "FAIL", "why": "C1 German required", "src": "demo", "url": ""}, {"company": "Example Corp 22", "title": "Intern", "loc": "Germany", "verdict": "FLAG", "why": "start date unclear", "src": "demo", "url": ""}, {"company": "Example Corp 23", "title": "Intern", "loc": "Germany", "verdict": "CLOSED", "why": "posting closed", "src": "demo", "url": ""}, {"company": "Example Corp 24", "title": "Intern", "loc": "Germany", "verdict": "FAIL", "why": "C1 German required", "src": "demo", "url": ""}], "watch": [["Big Tech Summer 2028", "Opens for applications in autumn", "Sep 2027", ""], ["Research Summer School", "Max 20 students, stipend", "Applications Nov", ""]], "blue": [{"track": "Research", "company": "Institute for Applied Knowledge Graphs", "title": "Student assistant, RAG over ontologies", "loc": "Bremen", "type": "hiwi", "verdict": "PASS", "fit": 9, "chance": "high: own job page only", "competition": "low: not on big boards", "url": "https://example.com", "next": "apply via portal"}, {"track": "Startups", "company": "Seedling Labs", "title": "Founding AI Engineer Intern", "loc": "Remote (DE)", "type": "internship", "verdict": "PASS", "fit": 9, "chance": "high: 4-person team", "competition": "low: Wellfound only", "url": "https://example.com", "next": "email CV + GitHub"}, {"track": "Mittelstand", "company": "Weser Logistik", "title": "Werkstudent KI & Software", "loc": "Bremen", "type": "working_student", "verdict": "PASS", "fit": 8, "chance": "medium: B2 German accepted", "competition": "low: Arbeitsagentur only", "url": "https://example.com", "next": "apply via Personio"}, {"track": "Circular economy", "company": "Loop Textiles", "title": "(speculative)", "loc": "Hamburg", "type": "speculative", "verdict": "SPECULATIVE", "fit": 8, "chance": "medium: warm intro possible", "competition": "low: no posting", "url": "https://example.com", "next": "pitch: product-passport data pipeline"}, {"track": "Climate", "company": "CarbonLedger", "title": "Working Student Data Engineering", "loc": "Berlin", "type": "working_student", "verdict": "FLAG", "fit": 7, "chance": "medium", "competition": "medium", "url": "https://example.com", "next": "ask about remote"}], "meta": {"title": "Summer internships", "subtitle": "Demo data \u00b7 8 roles \u00b7 32 screened \u00b7 nothing submitted", "blue_hint": "Low-competition roles where your skill mix is rare. Ranked by fit \u00d7 chance. (Demo data.)"}}, C=D.cards;
+const $=s=>document.querySelector(s), esc=s=>(s??'').toString().replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const LS='ajs-apps-v1'; let S={}; try{S=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
+const STATUSES=['To do','Applied','Responded','Interview','Offer','Rejected','Not applying'];
+const FK=LS+'-fu', CKK=LS+'-check'; let FU={}, CK={};
+try{FU=JSON.parse(localStorage.getItem(FK)||'{}');CK=JSON.parse(localStorage.getItem(CKK)||'{}')}catch(e){}
+const saveFU=()=>{try{localStorage.setItem(FK,JSON.stringify(FU));localStorage.setItem(CKK,JSON.stringify(CK))}catch(e){}};
+const iso=d=>d.toISOString().slice(0,10), TODAY=iso(new Date());
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};
+const nice=s=>new Date(s+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const CAD={Applied:7,Responded:3,Interview:1};
+function fu(c){const s=st(c),r=FU[c.slug];if(!r||!CAD[s])return null;
+  const due=addDays(r.last||r.applied,CAD[s]),cold=s==='Applied'&&(r.n||0)>=2;
+  return {due,cold,n:r.n||0,applied:r.applied,overdue:!cold&&due<=TODAY,s}}
+const factOK=c=>(c.facts||[]).length&&c.facts.every(f=>f.status!=='FAIL');
+const lowFit=c=>c.fit!=null&&c.fit<7&&kind(c)!=='skip';
+let state={sel:null,tab:'docs',q:'',filter:'all',sort:'prio',view:'queue'};
+const saveS=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const st=c=>S[c.slug]||'To do';
+const kind=c=>c.verdict==='SKIP'?'skip':(c.deadline&&/Closes/.test(c.deadline))?'dl':c.verdict==='APPLY'?'apply':'check';
+const KLAB={dl:'Deadline soon',apply:'Ready to apply',check:'Check dates first',skip:'Skipped'};
+const KORD={dl:0,apply:1,check:2,skip:3};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
+function copy(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg||'PDF path copied'),()=>toast(t))}
+const ACTIVE=['Applied','Responded','Interview','Offer'];
+function stats(){
+  const n={dl:0,apply:0,check:0,skip:0}; C.forEach(c=>n[kind(c)]++);
+  const applied=C.filter(c=>ACTIVE.includes(st(c))).length, due=C.filter(c=>fu(c)?.overdue).length;
+  const items=[['all',C.length,'roles'],['dl',n.dl,'deadlines'],['apply',n.apply,'ready'],['check',n.check,'to check'],['skip',n.skip,'skipped'],['applied',applied,'applied'],['due',due,'follow-ups']];
+  $('#stats').innerHTML=items.map(([k,v,l])=>`<div class="stat ${state.filter===k?'on':''}" data-f="${k}"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('#stats').querySelectorAll('.stat').forEach(e=>e.onclick=()=>{state.filter=state.filter===e.dataset.f?'all':e.dataset.f;stats();list()});
+  $('#brandtitle').textContent=(D.meta&&D.meta.title)||'Applications';
+  $('#brandsub').textContent=(D.meta&&D.meta.subtitle)||`${C.length} roles · ${D.screened.length} postings screened · nothing submitted`;
+}
+function visible(){
+  const q=state.q.toLowerCase();
+  let r=C.filter(c=>{
+    if(state.filter==='applied'){if(!ACTIVE.includes(st(c)))return false}
+    else if(state.filter==='due'){if(!fu(c)?.overdue)return false}
+    else if(state.filter!=='all'&&kind(c)!==state.filter)return false;
+    return !q||(c.company+' '+c.role+' '+c.loc+' '+c.gap).toLowerCase().includes(q)});
+  const s=state.sort;
+  r.sort((a,b)=>s==='fit'?(b.fit||0)-(a.fit||0):s==='ats'?(b.ats||0)-(a.ats||0):s==='co'?a.company.localeCompare(b.company):(KORD[kind(a)]-KORD[kind(b)])||((b.fit||0)-(a.fit||0)));
+  return r;
+}
+function list(){
+  const r=visible(), el=$('#qlist'); let html='', last=null;
+  if(!r.length){el.innerHTML='<div class="empty">No roles match.</div>';return}
+  r.forEach(c=>{
+    const k=kind(c);
+    if(state.sort==='prio'&&k!==last){const n=r.filter(x=>kind(x)===k).length;html+=`<div class="group"><span>${KLAB[k]}</span><span>${n}</span></div>`;last=k}
+    const fit=c.fit??0, s=st(c);
+    html+=`<div class="row ${c.slug===state.sel?'sel':''} ${k==='skip'?'dim':''}" data-s="${c.slug}" tabindex="0">
+      <div class="co">${esc(c.company)}</div>
+      <div class="fitcell"><div class="fitnum">${c.fit??'–'}<small>/10</small></div><div class="bar"><i style="width:${fit*10}%;background:${fit>=7?'var(--good)':fit>=5?'var(--warn)':'var(--bad)'}"></i></div></div>
+      <div class="ro" title="${esc(c.role)}">${esc(c.role)}</div>
+      <div class="meta">${c.loc?`<span>${esc(c.loc.split(',')[0])}</span>`:''}
+        ${c.deadline?`<span class="chip c-dl">${esc(c.deadline)}</span>`:''}
+        ${c.ats!=null?`<span>ATS ${Math.round(c.ats)}%</span>`:''}
+        ${!c.cl_img&&k!=='skip'&&c.cv_img?'<span>CV only</span>':''}
+        ${lowFit(c)&&!ACTIVE.includes(s)?'<span class="chip c-skip" title="Fit below 7/10: apply only if you choose to">low fit</span>':''}
+        ${c.facts&&c.facts.length&&!factOK(c)?'<span class="chip c-dl">fact check failed</span>':''}
+        ${(()=>{const f=fu(c);return f?(f.cold?'<span class="chip c-skip">cold</span>':f.overdue?'<span class="chip c-dl">follow up</span>':''):''})()}
+        ${s!=='To do'?`<span class="chip c-st ${ACTIVE.includes(s)?'applied':''}">${esc(s)}</span>`:''}</div>
+    </div>`});
+  el.innerHTML=html;
+  el.querySelectorAll('.row').forEach(e=>{e.onclick=()=>select(e.dataset.s);e.onkeydown=ev=>{if(ev.key==='Enter')select(e.dataset.s)}});
+}
+function select(slug,quiet){
+  state.sel=slug; const c=C.find(x=>x.slug===slug); if(!c)return;
+  state.tab=c.cv_img?'docs':'strat';
+  list(); insp(); if(!quiet)document.body.classList.add('detail');
+  const r=document.querySelector(`.row[data-s="${slug}"]`); r&&r.scrollIntoView({block:'nearest'});
+}
+function trackline(c){
+  if(kind(c)==='skip')return '';
+  const f=fu(c), s=st(c);
+  let h='';
+  if(f){
+    h+=`<div class="track"><b>${esc(s)}</b> ${f.applied?'since '+nice(f.applied):''}`;
+    if(f.cold) h+=` · no reply after ${f.n} follow-ups: treat as cold, don't chase further`;
+    else h+=` · ${s==='Interview'?'thank-you note':'follow-up #'+(f.n+1)} ${f.overdue?'<span class="chip c-dl">due '+nice(f.due)+'</span>':'due '+nice(f.due)}
+      <button class="btn sm" data-fu="1">Log follow-up sent</button>`;
+    h+=` <span class="muted">Cadence: 7 days after applying, 3 after a reply, 1 after an interview; max 2 on silence.</span></div>`;
+  }
+  if(!ACTIVE.includes(s)&&!['Rejected','Not applying'].includes(s)){
+    const ck=CK[c.slug]||{}, items=[['open','Re-opened the posting: still accepting applications'],['read','Read the CV and letter end to end'],['extra','Transcript / other requested files ready'],['ai','Posting has no ban on AI-assisted applications']];
+    h+=`<div class="check"><span class="kwl">Before you apply</span>
+      <label class="${factOK(c)?'done':''}"><input type="checkbox" disabled ${factOK(c)?'checked':''}> Fact check passed${factOK(c)?'':' (run it)'}</label>
+      ${items.map(([k,l])=>`<label class="${ck[k]?'done':''}"><input type="checkbox" data-ck="${k}" ${ck[k]?'checked':''}> ${l}</label>`).join('')}</div>`;
+  }
+  return h;
+}
+function insp(){
+  const c=C.find(x=>x.slug===state.sel), I=$('#insp');
+  if(!c){I.innerHTML='<div class="empty">Select a role.</div>';return}
+  const k=kind(c), has={docs:!!(c.cv_img||c.cl_img),strat:!!c.strat_html,post:!!c.post_html};
+  if(!has[state.tab])state.tab=has.docs?'docs':'strat';
+  const vlab={dl:'Apply now',apply:'Apply',check:'Apply if dates work',skip:'Skip'}[k];
+  I.innerHTML=`<div class="ihead">
+    <div class="ititle"><button class="btn back" id="bk">←</button><div><h2>${esc(c.company)}</h2><div class="sub">${esc(c.role)}${c.loc?' · '+esc(c.loc):''}</div></div>
+      <div class="actions">
+        <select class="btn" id="status" title="Your status">${STATUSES.map(s=>`<option ${s===st(c)?'selected':''}>${s}</option>`).join('')}</select>
+        ${c.url?`<a class="btn primary" href="${esc(c.url)}" target="_blank" rel="noopener">Open posting ↗</a>`:''}
+      </div></div>
+    <div class="facts">
+      <div class="fact"><div class="k">Verdict</div><div class="v"><span class="chip c-${k}">${vlab}</span></div></div>
+      <div class="fact"><div class="k">Fit</div><div class="v">${c.fit??'–'} / 10</div></div>
+      <div class="fact" title="Achievable = keywords your profile can truthfully cover. Raw = all posting keywords, including real gaps."><div class="k">ATS achievable / raw</div><div class="v">${c.ats!=null?Math.round(c.ats)+'%':'–'}<span style="color:var(--mute);font-weight:400"> / ${c.ats_raw!=null?Math.round(c.ats_raw)+'%':'–'}</span></div></div>
+      <div class="fact"><div class="k">Deadline</div><div class="v">${esc(c.deadline||'Rolling')}</div></div>
+      <div class="fact"><div class="k">Documents</div><div class="v">${[c.cv_img?'CV':'',c.cl_img?'Cover letter':''].filter(Boolean).join(' + ')||'None'}</div></div>
+      ${(c.facts||[]).length?`<div class="fact" title="${esc(c.facts.map(f=>f.doc+': '+f.status+(f.notes.length?' ('+f.notes.join('; ')+')':'')).join('\n'))}"><div class="k">Fact check</div><div class="v">${c.facts.map(f=>`<span class="chip ${f.status==='PASS'?'c-apply':f.status==='WARN'?'c-check':'c-dl'}">${f.doc==='CV'?'CV':'Letter'} ${f.status.toLowerCase()}</span>`).join(' ')}</div></div>`:''}
+      ${c.built?`<div class="fact"><div class="k">Built</div><div class="v">${esc(c.built)}</div></div>`:''}
+      ${c.live&&c.live.state?`<div class="fact" title="${esc(c.live.why||'')}"><div class="k">Posting</div><div class="v"><span class="chip ${c.live.state==='open'?'c-apply':c.live.state==='closed'?'c-dl':'c-skip'}">${c.live.state==='open'?'open':c.live.state==='closed'?'closed':'unverified'}</span> <span class="muted">${esc((c.live.checked||'').slice(5))}</span></div></div>`:''}
+    </div>
+    ${lowFit(c)?`<div class="gapline"><b>Fit ${c.fit}/10:</b> below the 7/10 bar. Apply only if you want this one; better to spend the time on stronger fits.</div>`:''}
+    ${trackline(c)}
+    ${c.gap?`<div class="gapline"><b>Watch out:</b> ${esc(c.gap)}</div>`:''}
+    ${(c.kw_match.length||c.kw_gap.length)?`<div class="kw"><span class="kwl">Keywords</span>${c.kw_match.map(k=>`<span class="kwc ok">${esc(k)}</span>`).join('')}${c.kw_add.map(k=>`<span class="kwc add" title="In your profile but not on this CV yet">+ ${esc(k.replace(/ \(w[\d.]+\)/,''))}</span>`).join('')}${c.kw_gap.map(k=>`<span class="kwc gap" title="Posting asks for it; not in your profile. Never added.">${esc(k.replace(/ \(w[\d.]+\)/,''))}</span>`).join('')}</div>`:''}
+    <div class="tabs">
+      <button class="tab ${state.tab==='docs'?'on':''}" data-t="docs" ${has.docs?'':'disabled'}>Documents<kbd>1</kbd></button>
+      <button class="tab ${state.tab==='strat'?'on':''}" data-t="strat" ${has.strat?'':'disabled'}>Strategy<kbd>2</kbd></button>
+      <button class="tab ${state.tab==='post'?'on':''}" data-t="post" ${has.post?'':'disabled'}>Posting<kbd>3</kbd></button>
+    </div></div>
+    <div class="ibody" id="ib">${body(c)}</div>`;
+  I.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{if(b.disabled)return;state.tab=b.dataset.t;insp()});
+  I.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(b.dataset.copy));
+  const blob=k=>{const b=atob(c[k+'_pdf']),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([u],{type:'application/pdf'}))};
+  const fname=k=>(c[k+'_path']||'').split('/').pop()||'document.pdf';
+  I.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{const k=b.dataset.dl;if(!c[k+'_pdf'])return toast('PDF missing');
+    const a=document.createElement('a');a.href=blob(k);a.download=fname(k);document.body.appendChild(a);a.click();a.remove();toast('Saved '+fname(k)+' to Downloads')});
+  I.querySelectorAll('.page img').forEach(im=>im.onclick=()=>{const z=$('#zoom');z.querySelector('img').src=im.src;z.classList.add('on')});
+  $('#status').onchange=e=>{const v=e.target.value;S[c.slug]=v;saveS();
+    if(CAD[v]){const r=FU[c.slug]||{};FU[c.slug]={applied:r.applied||TODAY,last:TODAY,n:v==='Applied'?(r.n||0):0};saveFU()}
+    stats();list();insp();toast('Status saved')};
+  I.querySelectorAll('[data-fu]').forEach(b=>b.onclick=()=>{const r=FU[c.slug];r.n=(r.n||0)+1;r.last=TODAY;saveFU();stats();list();insp();toast('Follow-up logged')});
+  I.querySelectorAll('[data-ck]').forEach(b=>b.onchange=()=>{(CK[c.slug]=CK[c.slug]||{})[b.dataset.ck]=b.checked;saveFU();insp()});
+  $('#bk').onclick=()=>document.body.classList.remove('detail');
+}
+function body(c){
+  if(state.tab==='docs'){
+    const pg=(img,label,path,k)=>img?`<div><div class="pcap"><b>${label}</b><span class="pbtns">
+        <button class="btn sm primary" data-dl="${k}">Download PDF</button>
+        <a class="btn sm" href="${esc(encodeURI('file://'+path))}" target="_blank" rel="noopener">Open</a>
+        <button class="copy" data-copy="${esc(path)}" title="${esc(path)}">copy path</button></span></div>
+      <div class="page"><img alt="${label} page 1" src="${img}"></div></div>`:'';
+    return `<div class="docs">${pg(c.cv_img,'CV',c.cv_path,'cv')}${pg(c.cl_img,'Cover letter',c.cl_path,'cl')}</div>`;
+  }
+  return `<div class="doc">${state.tab==='strat'?c.strat_html:c.post_html}</div>`;
+}
+let sf={q:'',v:'all'};
+function screened(){
+  const V=$('#vScreened'), q=sf.q.toLowerCase();
+  const rows=D.screened.filter(r=>(sf.v==='all'||r.verdict===sf.v)&&(!q||(r.company+' '+r.title+' '+r.loc+' '+r.why+' '+r.notes+' '+r.src).toLowerCase().includes(q)));
+  const vc={};D.screened.forEach(r=>vc[r.verdict]=(vc[r.verdict]||0)+1);
+  V.innerHTML=`<p class="hint">${esc((D.meta&&D.meta.screened_hint)||'Every posting checked across job boards and company career sites, with the screening result against your constraints.')}</p>
+   <div class="tfilters"><input class="search" id="sq" placeholder="Filter company, role, reason" value="${esc(sf.q)}">
+   ${['all','PASS','FLAG','FAIL','CLOSED','NONE'].map(v=>`<button class="fchip ${sf.v===v?'on':''}" data-v="${v}">${v==='all'?'All':v.charAt(0)+v.slice(1).toLowerCase()} <span style="color:var(--mute)">${v==='all'?D.screened.length:(vc[v]||0)}</span></button>`).join('')}
+   <span class="count">${rows.length} shown</span></div>
+   <table class="grid"><thead><tr><th>Result</th><th>Company</th><th>Role</th><th>Location</th><th>Why</th><th>Source</th></tr></thead><tbody>
+   ${rows.map(r=>`<tr><td><span class="v v-${esc(r.verdict)}">${esc(r.verdict)}</span></td><td class="co">${esc(r.company)}</td><td>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>`:esc(r.title)}</td><td>${esc(r.loc)}</td><td class="why">${esc(r.why||r.notes)}</td><td style="color:var(--mute)">${esc(r.src)}</td></tr>`).join('')}
+   </tbody></table>`;
+  const i=$('#sq');i.oninput=()=>{sf.q=i.value;const p=i.selectionStart;screened();const n=$('#sq');n.focus();n.setSelectionRange(p,p)};
+  V.querySelectorAll('.fchip').forEach(b=>b.onclick=()=>{sf.v=b.dataset.v;screened()});
+}
+let bf={q:'',v:'PASS',t:'all'};
+function blue(){
+  const V=$('#vBlue'), B=D.blue||[], q=bf.q.toLowerCase();
+  const tracks=[...new Set(B.flatMap(r=>r.track.split(' + ')))].sort();
+  const isNew=r=>r.first_seen&&(Date.now()-new Date(r.first_seen+'T00:00:00'))<3*864e5&&r.first_seen>((D.meta&&D.meta.baseline)||'');
+  const rows=B.filter(r=>(bf.v==='all'||(bf.v==='NEW'?isNew(r):r.verdict===bf.v))&&(bf.t==='all'||r.track.includes(bf.t))&&(!q||Object.values(r).join(' ').toLowerCase().includes(q)));
+  const vc={NEW:B.filter(isNew).length};B.forEach(r=>vc[r.verdict]=(vc[r.verdict]||0)+1);
+  const chip=c=>{const w=(c||'').split(/[\s:,-]/)[0].toLowerCase();return `<span class="chip ${w==='high'?'c-apply':w==='medium'?'c-check':'c-skip'}">${esc(w||'?')}</span>`};
+  const lab={NEW:'New',PASS:'Open, fits',FLAG:'One blocker',SPECULATIVE:'No posting: reach out',CLOSED:'Closed'};
+  V.innerHTML=`<p class="hint">${esc((D.meta&&D.meta.blue_hint)||'Low-competition roles where your skill mix is rare. Ranked by fit × chance. Nothing applied or sent.')}</p>
+   <div class="tfilters"><input class="search" id="bq" placeholder="Filter company, role, city, reason" value="${esc(bf.q)}">
+   ${['NEW','PASS','FLAG','SPECULATIVE','CLOSED','all'].filter(v=>v==='all'||vc[v]).map(v=>`<button class="fchip ${bf.v===v?'on':''}" data-v="${v}">${v==='all'?'All':lab[v]} <span style="color:var(--mute)">${v==='all'?B.length:(vc[v]||0)}</span></button>`).join('')}
+   <select class="sort" id="bt" style="padding:4px 8px"><option value="all">All tracks</option>${tracks.map(t=>`<option ${bf.t===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
+   <span class="count">${rows.length} shown</span></div>
+   <table class="grid"><thead><tr><th>Fit</th><th>Chance</th><th>Company</th><th>Role</th><th>Where</th><th>Competition</th><th>Next step</th><th></th></tr></thead><tbody>
+   ${rows.map((r,i)=>`<tr><td><b>${r.fit||'–'}</b></td><td>${chip(r.chance)}${isNew(r)?' <span class="chip c-apply">new</span>':''}${r.verdict==='CLOSED'?' <span class="chip c-dl">closed</span>':''}</td><td class="co">${esc(r.company)}<div style="font:11px var(--sans);color:var(--mute)">${esc(r.track)}</div></td>
+     <td>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>`:esc(r.title)}<div style="color:var(--mute);font-size:12px">${esc([r.type,r.pay,r.german&&('German: '+r.german)].filter(Boolean).join(' · '))}</div></td>
+     <td>${esc(r.loc)}</td><td class="why">${esc(r.competition)}</td><td class="why">${esc(r.next)}</td>
+     <td><button class="btn sm" data-req="${i}" title="Copies a request you can paste into the chat">${r.verdict==='SPECULATIVE'?'Ask: pitch':'Ask: build pack'}</button></td></tr>`).join('')}
+   </tbody></table>`;
+  V.querySelectorAll('[data-req]').forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.req];
+    copy(r.verdict==='SPECULATIVE'?`Gambit pitch for ${r.company} (${r.loc}): research their evidenced gap, give me 2-3 role theses to pick from, then draft the pitch email. Contact route: ${r.next}`
+      :`Build a tailored CV and cover letter for ${r.company} - ${r.title} (${r.url}). Re-check it is still open first.`,'Request copied: paste it into the chat')});
+  const i=$('#bq');i.oninput=()=>{bf.q=i.value;const p=i.selectionStart;blue();const n=$('#bq');n.focus();n.setSelectionRange(p,p)};
+  V.querySelectorAll('.fchip').forEach(b=>b.onclick=()=>{bf.v=b.dataset.v;blue()});
+  $('#bt').onchange=e=>{bf.t=e.target.value;blue()};
+}
+function watch(){
+  $('#vWatch').innerHTML=`<p class="hint">Programmes that open later or accept speculative applications. Not applied anywhere.</p><div class="watch">${D.watch.map(w=>`<div class="wcard"><div class="when">${esc(w[2])}</div><h3>${esc(w[0])}</h3><p>${esc(w[1])}</p>${w[3]?`<p style="margin-top:8px"><a href="${esc(w[3])}" target="_blank" rel="noopener">Open ↗</a></p>`:''}</div>`).join('')}</div>`;
+}
+function view(v){
+  state.view=v; document.querySelectorAll('.views button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $('#vQueue').hidden=v!=='queue'; $('#vWatch').hidden=v!=='watch'; $('#vScreened').hidden=v!=='screened'; $('#vBlue').hidden=v!=='blue';
+  if(v==='blue')blue(); if(v==='screened')screened(); if(v==='watch')watch();
+}
+document.querySelectorAll('.views button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+$('#zoom').onclick=()=>$('#zoom').classList.remove('on');
+$('#q').oninput=e=>{state.q=e.target.value;list()};
+$('#sort').onchange=e=>{state.sort=e.target.value;list()};
+try{const th=localStorage.getItem(LS+'-theme'); if(th)document.documentElement.dataset.theme=th}catch(e){}
+$('#theme').onclick=()=>{const t=document.documentElement.dataset.theme==='light'?'':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem(LS+'-theme',t)}catch(e){}};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){$('#zoom').classList.remove('on');return}
+  if(e.target.matches('input,select,textarea'))return;
+  if(e.key==='/'){e.preventDefault();view('queue');$('#q').focus();return}
+  if(state.view!=='queue')return;
+  const r=visible(), i=r.findIndex(c=>c.slug===state.sel);
+  if(e.key==='j'||e.key==='ArrowDown'){e.preventDefault();select((r[i+1]||r[i]||r[0]).slug,true)}
+  if(e.key==='k'||e.key==='ArrowUp'){e.preventDefault();select((r[i-1]||r[0]).slug,true)}
+  if(['1','2','3'].includes(e.key)){state.tab=['docs','strat','post'][+e.key-1];insp()}
+});
+stats(); const first=visible()[0]; if(first)select(first.slug,true); else insp();
+</script>
+</body></html>
