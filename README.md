@@ -45,6 +45,9 @@ Students applying for internships all send the same CV to the same 50 big-tech p
 | 🛡️ | **Fact gate** | `tools/verify_facts.py` fails a document if it contains a number found nowhere in your verified sources, or a phrase on your personal never-claim list. |
 | 🟢 | **Posting checks** | `tools/check_liveness.py` re-checks every tracked posting (read-only). Closed postings drop out of the queue automatically. |
 | 🪟 | **Live dashboard** | One self-contained HTML file: priority queue, CV and letter previews with download, strategy, posting text, follow-up reminders, a pre-apply checklist, dark and light glass themes, phone-friendly. |
+| 🧭 | **Ranked source list** | [SOURCES.md](SOURCES.md) scores about 70 German job boards, ATS feeds, university and research portals as daily, weekly, monthly or skip, with access methods and pitfalls from real sweeps. |
+| 📡 | **ATS board poller** | `tools/ats_boards.py` reads the public feeds of 245 startup and Mittelstand career boards (Ashby, Personio, Greenhouse, Lever and more) and reports only new student tech roles, with full posting text. |
+| 🎚️ | **Grade and nationality signals** | `tools/posting_signals.py` flags postings that set a grade bar or ask for a transcript, and postings that screen on citizenship, security clearance or export control. The dashboard shows both as chips and ranks roles that don't screen on them first. |
 | ⏰ | **Follow-up cadence** | Mark a role Applied and the dashboard schedules follow-ups (7 days after applying, 3 after a reply, 1 after an interview) and marks silent applications cold after two. |
 | 🎓 | **Internship mode** | `/internships`, `/deadlines`, `/outreach`, `/oa-prep` and a local web Hub, with an eligibility gate for dates, degree level, language and work permit. See [INTERNSHIPS.md](INTERNSHIPS.md). |
 
@@ -108,10 +111,11 @@ claude                       # then inside Claude Code:
 
 ```bash
 python3 tools/check_liveness.py     # optional: which postings are still open
+python3 tools/ats_boards.py         # optional: new student roles on 245 company career boards
 python3 tools/build_dashboard.py    # -> internships/applications_dashboard.html
 ```
 
-To keep it fresh, run those two commands on a schedule: cron, launchd, or the scheduler of your agent runner. Twice a day is plenty. Searching for new roles is the agent's job (`/internships` or `/scrape`); the scripts only check and render.
+To keep it fresh, run those commands on a schedule: cron, launchd, or the scheduler of your agent runner. Twice a day is plenty. Searching for new roles is the agent's job (`/internships` or `/scrape`); the scripts only fetch, check and render. [SOURCES.md](SOURCES.md) lists which sources are worth checking daily, weekly or monthly.
 
 ## How it works
 

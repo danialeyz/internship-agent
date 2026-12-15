@@ -1,0 +1,982 @@
+[
+{
+"ats": "ashby",
+"slug": "Luminovo"
+},
+{
+"ats": "ashby",
+"slug": "Sereact"
+},
+{
+"ats": "ashby",
+"slug": "VREY"
+},
+{
+"ats": "ashby",
+"slug": "Voltir"
+},
+{
+"ats": "ashby",
+"slug": "adjoe"
+},
+{
+"ats": "ashby",
+"slug": "andercore"
+},
+{
+"ats": "ashby",
+"slug": "atira"
+},
+{
+"ats": "ashby",
+"slug": "avelios-medical"
+},
+{
+"ats": "ashby",
+"slug": "bliro"
+},
+{
+"ats": "ashby",
+"slug": "clar"
+},
+{
+"ats": "ashby",
+"slug": "codesphere"
+},
+{
+"ats": "ashby",
+"slug": "comstruct"
+},
+{
+"ats": "ashby",
+"slug": "enpal"
+},
+{
+"ats": "ashby",
+"slug": "futrue"
+},
+{
+"ats": "ashby",
+"slug": "futrue-neuroscience"
+},
+{
+"ats": "ashby",
+"slug": "kijimea"
+},
+{
+"ats": "ashby",
+"slug": "knowunity"
+},
+{
+"ats": "ashby",
+"slug": "limetax"
+},
+{
+"ats": "ashby",
+"slug": "lio"
+},
+{
+"ats": "ashby",
+"slug": "lyceum"
+},
+{
+"ats": "ashby",
+"slug": "manex"
+},
+{
+"ats": "ashby",
+"slug": "neura-robotics-gmbh"
+},
+{
+"ats": "ashby",
+"slug": "oviva"
+},
+{
+"ats": "ashby",
+"slug": "phlair"
+},
+{
+"ats": "ashby",
+"slug": "plancraft"
+},
+{
+"ats": "ashby",
+"slug": "quantumdiamonds"
+},
+{
+"ats": "ashby",
+"slug": "reonic"
+},
+{
+"ats": "ashby",
+"slug": "roadsurfer.com"
+},
+{
+"ats": "ashby",
+"slug": "sensmore"
+},
+{
+"ats": "ashby",
+"slug": "snowflake"
+},
+{
+"ats": "ashby",
+"slug": "steuerbot"
+},
+{
+"ats": "ashby",
+"slug": "tacto"
+},
+{
+"ats": "ashby",
+"slug": "taktile"
+},
+{
+"ats": "ashby",
+"slug": "the-exploration-company"
+},
+{
+"ats": "ashby",
+"slug": "thorit"
+},
+{
+"ats": "ashby",
+"slug": "uncountable"
+},
+{
+"ats": "ashby",
+"slug": "vaeridion"
+},
+{
+"ats": "ashby",
+"slug": "vogel"
+},
+{
+"ats": "greenhouse",
+"slug": "agilerobotsse"
+},
+{
+"ats": "greenhouse",
+"slug": "alpineeagle"
+},
+{
+"ats": "greenhouse",
+"slug": "auto1group"
+},
+{
+"ats": "greenhouse",
+"slug": "axon"
+},
+{
+"ats": "greenhouse",
+"slug": "bitmovin"
+},
+{
+"ats": "greenhouse",
+"slug": "capgeminideutschlandgmbh"
+},
+{
+"ats": "greenhouse",
+"slug": "constellrgmbh"
+},
+{
+"ats": "greenhouse",
+"slug": "constructortech"
+},
+{
+"ats": "greenhouse",
+"slug": "databricks"
+},
+{
+"ats": "greenhouse",
+"slug": "grabarzfinanzserviceholdinggmbhcokg"
+},
+{
+"ats": "greenhouse",
+"slug": "ionos"
+},
+{
+"ats": "greenhouse",
+"slug": "ionos2"
+},
+{
+"ats": "greenhouse",
+"slug": "isaraerospace"
+},
+{
+"ats": "greenhouse",
+"slug": "marvelfusion"
+},
+{
+"ats": "greenhouse",
+"slug": "mindsquareag"
+},
+{
+"ats": "greenhouse",
+"slug": "navvis"
+},
+{
+"ats": "greenhouse",
+"slug": "proalphagroup"
+},
+{
+"ats": "greenhouse",
+"slug": "project_a_ventures_management_gmbh"
+},
+{
+"ats": "greenhouse",
+"slug": "projectaservicesgmbhcokg"
+},
+{
+"ats": "greenhouse",
+"slug": "raisin"
+},
+{
+"ats": "greenhouse",
+"slug": "rocketfactoryaugsburgag"
+},
+{
+"ats": "greenhouse",
+"slug": "secondfoundationgermany"
+},
+{
+"ats": "greenhouse",
+"slug": "sfweb"
+},
+{
+"ats": "greenhouse",
+"slug": "skdse"
+},
+{
+"ats": "greenhouse",
+"slug": "superchat"
+},
+{
+"ats": "greenhouse",
+"slug": "tensordyne"
+},
+{
+"ats": "greenhouse",
+"slug": "thequalitygroupgmbh1"
+},
+{
+"ats": "greenhouse",
+"slug": "thequalitygroupgmbh2"
+},
+{
+"ats": "greenhouse",
+"slug": "traderepublicbank"
+},
+{
+"ats": "greenhouse",
+"slug": "wppmedia"
+},
+{
+"ats": "lever",
+"slug": "emma-sleep"
+},
+{
+"ats": "lever",
+"slug": "impossiblecloud"
+},
+{
+"ats": "lever",
+"slug": "ircagroup"
+},
+{
+"ats": "lever",
+"slug": "pioneer-services"
+},
+{
+"ats": "personio",
+"slug": "1komma5grad"
+},
+{
+"ats": "personio",
+"slug": "360t"
+},
+{
+"ats": "personio",
+"slug": "aampere"
+},
+{
+"ats": "personio",
+"slug": "ahead-gmbh"
+},
+{
+"ats": "personio",
+"slug": "allane"
+},
+{
+"ats": "personio",
+"slug": "anacision"
+},
+{
+"ats": "personio",
+"slug": "anton"
+},
+{
+"ats": "personio",
+"slug": "anybill"
+},
+{
+"ats": "personio",
+"slug": "arconsis"
+},
+{
+"ats": "personio",
+"slug": "armira-beteiligungen-gmbh-co-kg"
+},
+{
+"ats": "personio",
+"slug": "assistme"
+},
+{
+"ats": "personio",
+"slug": "awsi"
+},
+{
+"ats": "personio",
+"slug": "barra-technologies"
+},
+{
+"ats": "personio",
+"slug": "bergmanclinics"
+},
+{
+"ats": "personio",
+"slug": "bettercallpaul"
+},
+{
+"ats": "personio",
+"slug": "betterdoc"
+},
+{
+"ats": "personio",
+"slug": "bigrep"
+},
+{
+"ats": "personio",
+"slug": "blackboat"
+},
+{
+"ats": "personio",
+"slug": "blackwave"
+},
+{
+"ats": "personio",
+"slug": "bliq"
+},
+{
+"ats": "personio",
+"slug": "boardwise"
+},
+{
+"ats": "personio",
+"slug": "careloop"
+},
+{
+"ats": "personio",
+"slug": "casavi"
+},
+{
+"ats": "personio",
+"slug": "cloover"
+},
+{
+"ats": "personio",
+"slug": "cofinproag"
+},
+{
+"ats": "personio",
+"slug": "cto-balzuweit-gmbh"
+},
+{
+"ats": "personio",
+"slug": "cylib-gmbh"
+},
+{
+"ats": "personio",
+"slug": "datasolut-gmbh"
+},
+{
+"ats": "personio",
+"slug": "diamontech-ag"
+},
+{
+"ats": "personio",
+"slug": "dida"
+},
+{
+"ats": "personio",
+"slug": "dotbase"
+},
+{
+"ats": "personio",
+"slug": "dr-kleeberg-partner-gmbh-wpg-stbg"
+},
+{
+"ats": "personio",
+"slug": "duh-group-gmbh"
+},
+{
+"ats": "personio",
+"slug": "ecdb-gmbh-latest"
+},
+{
+"ats": "personio",
+"slug": "edgeless-systems"
+},
+{
+"ats": "personio",
+"slug": "elaboratum"
+},
+{
+"ats": "personio",
+"slug": "empit"
+},
+{
+"ats": "personio",
+"slug": "entelios"
+},
+{
+"ats": "personio",
+"slug": "eurorad-deutschland-gmbh"
+},
+{
+"ats": "personio",
+"slug": "evc"
+},
+{
+"ats": "personio",
+"slug": "farmact"
+},
+{
+"ats": "personio",
+"slug": "finanztip"
+},
+{
+"ats": "personio",
+"slug": "formmed-1"
+},
+{
+"ats": "personio",
+"slug": "fruitcore-robotics-gmbh"
+},
+{
+"ats": "personio",
+"slug": "gesis"
+},
+{
+"ats": "personio",
+"slug": "gini"
+},
+{
+"ats": "personio",
+"slug": "goodbytz"
+},
+{
+"ats": "personio",
+"slug": "gras"
+},
+{
+"ats": "personio",
+"slug": "gruenes-leihhaus"
+},
+{
+"ats": "personio",
+"slug": "gwadriga"
+},
+{
+"ats": "personio",
+"slug": "h2fly-gmbh"
+},
+{
+"ats": "personio",
+"slug": "habric"
+},
+{
+"ats": "personio",
+"slug": "heinekingmedia"
+},
+{
+"ats": "personio",
+"slug": "holidaypirates"
+},
+{
+"ats": "personio",
+"slug": "idealworks"
+},
+{
+"ats": "personio",
+"slug": "ifa-berlin"
+},
+{
+"ats": "personio",
+"slug": "intershop"
+},
+{
+"ats": "personio",
+"slug": "iscc-system-gmbh"
+},
+{
+"ats": "personio",
+"slug": "its-gruppe"
+},
+{
+"ats": "personio",
+"slug": "jaai"
+},
+{
+"ats": "personio",
+"slug": "justaddai"
+},
+{
+"ats": "personio",
+"slug": "justexperts"
+},
+{
+"ats": "personio",
+"slug": "lavera"
+},
+{
+"ats": "personio",
+"slug": "lumas"
+},
+{
+"ats": "personio",
+"slug": "magazino"
+},
+{
+"ats": "personio",
+"slug": "manos-holding-ag"
+},
+{
+"ats": "personio",
+"slug": "meierhofer"
+},
+{
+"ats": "personio",
+"slug": "merantix"
+},
+{
+"ats": "personio",
+"slug": "merantix-stealth-venture"
+},
+{
+"ats": "personio",
+"slug": "model-engineering-solutions-gmbh"
+},
+{
+"ats": "personio",
+"slug": "momenta-europe-gmbh"
+},
+{
+"ats": "personio",
+"slug": "motelamiio"
+},
+{
+"ats": "personio",
+"slug": "multamedio"
+},
+{
+"ats": "personio",
+"slug": "nexis"
+},
+{
+"ats": "personio",
+"slug": "nexisiag"
+},
+{
+"ats": "personio",
+"slug": "nonplusultra"
+},
+{
+"ats": "personio",
+"slug": "nunatak"
+},
+{
+"ats": "personio",
+"slug": "ommax"
+},
+{
+"ats": "personio",
+"slug": "one-data"
+},
+{
+"ats": "personio",
+"slug": "oniq"
+},
+{
+"ats": "personio",
+"slug": "pcs-systemtechnik-gmbh"
+},
+{
+"ats": "personio",
+"slug": "peaksandpies"
+},
+{
+"ats": "personio",
+"slug": "pickware"
+},
+{
+"ats": "personio",
+"slug": "planorg"
+},
+{
+"ats": "personio",
+"slug": "platoapp"
+},
+{
+"ats": "personio",
+"slug": "plusyou-gmbh"
+},
+{
+"ats": "personio",
+"slug": "portagon"
+},
+{
+"ats": "personio",
+"slug": "ppc-ag"
+},
+{
+"ats": "personio",
+"slug": "procom-automation"
+},
+{
+"ats": "personio",
+"slug": "promos-consult-gmbh"
+},
+{
+"ats": "personio",
+"slug": "qaware"
+},
+{
+"ats": "personio",
+"slug": "ramblr"
+},
+{
+"ats": "personio",
+"slug": "ramp106-gmbh"
+},
+{
+"ats": "personio",
+"slug": "raumzeit"
+},
+{
+"ats": "personio",
+"slug": "reev"
+},
+{
+"ats": "personio",
+"slug": "reservix-gmbh"
+},
+{
+"ats": "personio",
+"slug": "revel8"
+},
+{
+"ats": "personio",
+"slug": "scale-energy-gmbh"
+},
+{
+"ats": "personio",
+"slug": "scalefree"
+},
+{
+"ats": "personio",
+"slug": "schickler"
+},
+{
+"ats": "personio",
+"slug": "scoutastic"
+},
+{
+"ats": "personio",
+"slug": "sewts"
+},
+{
+"ats": "personio",
+"slug": "shipzero"
+},
+{
+"ats": "personio",
+"slug": "smartvillage"
+},
+{
+"ats": "personio",
+"slug": "snapaddy"
+},
+{
+"ats": "personio",
+"slug": "spanflug"
+},
+{
+"ats": "personio",
+"slug": "statworx"
+},
+{
+"ats": "personio",
+"slug": "studyflix-gmbh"
+},
+{
+"ats": "personio",
+"slug": "suhm-ventures"
+},
+{
+"ats": "personio",
+"slug": "sungrow-emea"
+},
+{
+"ats": "personio",
+"slug": "talentspring-academy"
+},
+{
+"ats": "personio",
+"slug": "tandler"
+},
+{
+"ats": "personio",
+"slug": "timeless-investments"
+},
+{
+"ats": "personio",
+"slug": "tngtech"
+},
+{
+"ats": "personio",
+"slug": "tractebel"
+},
+{
+"ats": "personio",
+"slug": "traide-ai"
+},
+{
+"ats": "personio",
+"slug": "trusteq-gmbh"
+},
+{
+"ats": "personio",
+"slug": "twaice"
+},
+{
+"ats": "personio",
+"slug": "upstart"
+},
+{
+"ats": "personio",
+"slug": "voltaro"
+},
+{
+"ats": "personio",
+"slug": "weinor"
+},
+{
+"ats": "personio",
+"slug": "westwing"
+},
+{
+"ats": "personio",
+"slug": "wilken"
+},
+{
+"ats": "personio",
+"slug": "xitaso"
+},
+{
+"ats": "personio",
+"slug": "zvoove"
+},
+{
+"ats": "recruitee",
+"slug": "amperecloud"
+},
+{
+"ats": "recruitee",
+"slug": "cbsconsulting"
+},
+{
+"ats": "recruitee",
+"slug": "epilot"
+},
+{
+"ats": "recruitee",
+"slug": "intersnackdeutschlandse"
+},
+{
+"ats": "recruitee",
+"slug": "iprofilegmbh"
+},
+{
+"ats": "recruitee",
+"slug": "kigroup"
+},
+{
+"ats": "recruitee",
+"slug": "leadvisereplygmbh"
+},
+{
+"ats": "recruitee",
+"slug": "lippepersonal"
+},
+{
+"ats": "recruitee",
+"slug": "sgbsmitgroup"
+},
+{
+"ats": "recruitee",
+"slug": "tytantechnologiesgmbh"
+},
+{
+"ats": "smartrecruiters",
+"slug": "ALTEN"
+},
+{
+"ats": "smartrecruiters",
+"slug": "ATLAS4"
+},
+{
+"ats": "smartrecruiters",
+"slug": "ArtemedSE"
+},
+{
+"ats": "smartrecruiters",
+"slug": "Aumovio"
+},
+{
+"ats": "smartrecruiters",
+"slug": "BEUMERGroup1"
+},
+{
+"ats": "smartrecruiters",
+"slug": "BarmeniaGothaerAG"
+},
+{
+"ats": "smartrecruiters",
+"slug": "BayWaAG"
+},
+{
+"ats": "smartrecruiters",
+"slug": "Bertelsmann-Jobs"
+},
+{
+"ats": "smartrecruiters",
+"slug": "BoschGroup"
+},
+{
+"ats": "smartrecruiters",
+"slug": "Brainlab"
+},
+{
+"ats": "smartrecruiters",
+"slug": "Continental"
+},
+{
+"ats": "smartrecruiters",
+"slug": "DeliveryHero"
+},
+{
+"ats": "smartrecruiters",
+"slug": "DohlerGmbH"
+},
+{
+"ats": "smartrecruiters",
+"slug": "DreesSommerSE"
+},
+{
+"ats": "smartrecruiters",
+"slug": "Gerresheimer"
+},
+{
+"ats": "smartrecruiters",
+"slug": "Intuitive"
+},
+{
+"ats": "smartrecruiters",
+"slug": "JACOBSDOUWEEGBERTS"
+},
+{
+"ats": "smartrecruiters",
+"slug": "KOSTALGroup"
+},
+{
+"ats": "smartrecruiters",
+"slug": "METROMAKRO"
+},
+{
+"ats": "smartrecruiters",
+"slug": "MiltenyiBiotec1"
+},
+{
+"ats": "smartrecruiters",
+"slug": "OTTOFUCHSKG"
+},
+{
+"ats": "smartrecruiters",
+"slug": "ROOMHEROGmbH"
+},
+{
+"ats": "smartrecruiters",
+"slug": "RolandBerger"
+},
+{
+"ats": "smartrecruiters",
+"slug": "SAPITBusinessSysteme"
+},
+{
+"ats": "smartrecruiters",
+"slug": "SIXT"
+},
+{
+"ats": "smartrecruiters",
+"slug": "ScalableGmbH"
+},
+{
+"ats": "smartrecruiters",
+"slug": "SopraSteria1"
+},
+{
+"ats": "smartrecruiters",
+"slug": "Statkraft1"
+},
+{
+"ats": "smartrecruiters",
+"slug": "TheAdaptavistGroup"
+},
+{
+"ats": "smartrecruiters",
+"slug": "Vattenfall"
+},
+{
+"ats": "smartrecruiters",
+"slug": "bew"
+},
+{
+"ats": "teamtailor",
+"slug": "anicuraglobal"
+},
+{
+"ats": "teamtailor",
+"slug": "coacgmbh-1728891424"
+},
+{
+"ats": "teamtailor",
+"slug": "elunic"
+},
+{
+"ats": "teamtailor",
+"slug": "huaweiresearchcentergermanyaustria"
+},
+{
+"ats": "workable",
+"slug": "getolo"
+},
+{
+"ats": "workable",
+"slug": "quistor"
+},
+{
+"ats": "workable",
+"slug": "titanom-technologies"
+}
+]

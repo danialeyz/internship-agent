@@ -322,13 +322,15 @@ const st=c=>S[c.slug]||'To do';
 const kind=c=>c.verdict==='SKIP'?'skip':(c.deadline&&/Closes/.test(c.deadline))?'dl':c.verdict==='APPLY'?'apply':'check';
 const KLAB={dl:'Deadline soon',apply:'Ready to apply',check:'Check dates first',skip:'Skipped'};
 const KORD={dl:0,apply:1,check:2,skip:3};
+const gchip=c=>c.gpa==null?'':`<span class="chip ${c.gpa===0?'c-apply':c.gpa===1?'c-check':'c-dl'}" title="${esc(c.gpa_why||'')}">${c.gpa===0?'no grades asked':c.gpa===1?'transcript':'grade bar'}</span>`;
+const nchip=c=>!c.nat?'':`<span class="chip ${c.nat===2?'c-dl':'c-check'}" title="${esc(c.nat_why||'')}">${c.nat===2?'nationality: high risk':'nationality: check'}</span>`;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
 function copy(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg||'PDF path copied'),()=>toast(t))}
 const ACTIVE=['Applied','Responded','Interview','Offer'];
 function stats(){
   const n={dl:0,apply:0,check:0,skip:0}; C.forEach(c=>n[kind(c)]++);
-  const applied=C.filter(c=>ACTIVE.includes(st(c))).length, due=C.filter(c=>fu(c)?.overdue).length;
-  const items=[['all',C.length,'roles'],['dl',n.dl,'deadlines'],['apply',n.apply,'ready'],['check',n.check,'to check'],['skip',n.skip,'skipped'],['applied',applied,'applied'],['due',due,'follow-ups']];
+  const applied=C.filter(c=>ACTIVE.includes(st(c))).length, due=C.filter(c=>fu(c)?.overdue).length, nogpa=C.filter(c=>c.gpa===0&&kind(c)!=='skip').length;
+  const items=[['all',C.length,'roles'],['dl',n.dl,'deadlines'],['apply',n.apply,'ready'],['check',n.check,'to check'],...(C.some(c=>c.gpa!=null)?[['nogpa',nogpa,'no grades asked']]:[]),['skip',n.skip,'skipped'],['applied',applied,'applied'],['due',due,'follow-ups']];
   $('#stats').innerHTML=items.map(([k,v,l])=>`<div class="stat ${state.filter===k?'on':''}" data-f="${k}"><b>${v}</b><span>${l}</span></div>`).join('');
   $('#stats').querySelectorAll('.stat').forEach(e=>e.onclick=()=>{state.filter=state.filter===e.dataset.f?'all':e.dataset.f;stats();list()});
   $('#brandtitle').textContent=(D.meta&&D.meta.title)||'Applications';
@@ -339,10 +341,11 @@ function visible(){
   let r=C.filter(c=>{
     if(state.filter==='applied'){if(!ACTIVE.includes(st(c)))return false}
     else if(state.filter==='due'){if(!fu(c)?.overdue)return false}
+    else if(state.filter==='nogpa'){if(c.gpa!==0||kind(c)==='skip')return false}
     else if(state.filter!=='all'&&kind(c)!==state.filter)return false;
     return !q||(c.company+' '+c.role+' '+c.loc+' '+c.gap).toLowerCase().includes(q)});
   const s=state.sort;
-  r.sort((a,b)=>s==='fit'?(b.fit||0)-(a.fit||0):s==='ats'?(b.ats||0)-(a.ats||0):s==='co'?a.company.localeCompare(b.company):(KORD[kind(a)]-KORD[kind(b)])||((b.fit||0)-(a.fit||0)));
+  r.sort((a,b)=>s==='fit'?(b.fit||0)-(a.fit||0):s==='ats'?(b.ats||0)-(a.ats||0):s==='co'?a.company.localeCompare(b.company):(KORD[kind(a)]-KORD[kind(b)])||((a.nat||0)-(b.nat||0))||((a.gpa||0)-(b.gpa||0))||((b.fit||0)-(a.fit||0)));
   return r;
 }
 function list(){
@@ -359,6 +362,7 @@ function list(){
       <div class="meta">${c.loc?`<span>${esc(c.loc.split(',')[0])}</span>`:''}
         ${c.deadline?`<span class="chip c-dl">${esc(c.deadline)}</span>`:''}
         ${c.ats!=null?`<span>ATS ${Math.round(c.ats)}%</span>`:''}
+        ${gchip(c)}${nchip(c)}
         ${!c.cl_img&&k!=='skip'&&c.cv_img?'<span>CV only</span>':''}
         ${lowFit(c)&&!ACTIVE.includes(s)?'<span class="chip c-skip" title="Fit below 7/10: apply only if you choose to">low fit</span>':''}
         ${c.facts&&c.facts.length&&!factOK(c)?'<span class="chip c-dl">fact check failed</span>':''}
@@ -408,6 +412,8 @@ function insp(){
     <div class="facts">
       <div class="fact"><div class="k">Verdict</div><div class="v"><span class="chip c-${k}">${vlab}</span></div></div>
       <div class="fact"><div class="k">Fit</div><div class="v">${c.fit??'–'} / 10</div></div>
+      ${c.gpa!=null?`<div class="fact"><div class="k">Grades</div><div class="v">${gchip(c)} <span class="muted">${esc(c.gpa_why||'')}</span></div></div>`:''}
+      ${c.nat!=null?`<div class="fact"><div class="k">Nationality / export control</div><div class="v">${c.nat?nchip(c):'<span class="chip c-apply">no signal</span>'} <span class="muted">${esc(c.nat_why||'')}</span></div></div>`:''}
       <div class="fact" title="Achievable = keywords your profile can truthfully cover. Raw = all posting keywords, including real gaps."><div class="k">ATS achievable / raw</div><div class="v">${c.ats!=null?Math.round(c.ats)+'%':'–'}<span style="color:var(--mute);font-weight:400"> / ${c.ats_raw!=null?Math.round(c.ats_raw)+'%':'–'}</span></div></div>
       <div class="fact"><div class="k">Deadline</div><div class="v">${esc(c.deadline||'Rolling')}</div></div>
       <div class="fact"><div class="k">Documents</div><div class="v">${[c.cv_img?'CV':'',c.cl_img?'Cover letter':''].filter(Boolean).join(' + ')||'None'}</div></div>
@@ -480,7 +486,7 @@ function blue(){
    <select class="sort" id="bt" style="padding:4px 8px"><option value="all">All tracks</option>${tracks.map(t=>`<option ${bf.t===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
    <span class="count">${rows.length} shown</span></div>
    <table class="grid"><thead><tr><th>Fit</th><th>Chance</th><th>Company</th><th>Role</th><th>Where</th><th>Competition</th><th>Next step</th><th></th></tr></thead><tbody>
-   ${rows.map((r,i)=>`<tr><td><b>${r.fit||'–'}</b></td><td>${chip(r.chance)}${isNew(r)?' <span class="chip c-apply">new</span>':''}${r.verdict==='CLOSED'?' <span class="chip c-dl">closed</span>':''}</td><td class="co">${esc(r.company)}<div style="font:11px var(--sans);color:var(--mute)">${esc(r.track)}</div></td>
+   ${rows.map((r,i)=>`<tr><td><b>${r.fit||'–'}</b></td><td>${chip(r.chance)}${r.gpa?gchip(r):''}${nchip(r)}${isNew(r)?' <span class="chip c-apply">new</span>':''}${r.verdict==='CLOSED'?' <span class="chip c-dl">closed</span>':''}</td><td class="co">${esc(r.company)}<div style="font:11px var(--sans);color:var(--mute)">${esc(r.track)}</div></td>
      <td>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>`:esc(r.title)}<div style="color:var(--mute);font-size:12px">${esc([r.type,r.pay,r.german&&('German: '+r.german)].filter(Boolean).join(' · '))}</div></td>
      <td>${esc(r.loc)}</td><td class="why">${esc(r.competition)}</td><td class="why">${esc(r.next)}</td>
      <td><button class="btn sm" data-req="${i}" title="Copies a request you can paste into the chat">${r.verdict==='SPECULATIVE'?'Ask: pitch':'Ask: build pack'}</button></td></tr>`).join('')}

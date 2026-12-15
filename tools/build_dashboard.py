@@ -23,7 +23,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APPS = os.path.join(ROOT, "documents", "applications")
 TEMPLATE = os.path.join(ROOT, "tools", "dashboard", "template.html")
 PY = sys.executable
-
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from posting_signals import clearance_signal, grade_signal  # noqa: E402
 
 # ----------------------------------------------------------------- helpers
 def md(path_or_text, limit=40000, is_text=False):
@@ -144,7 +145,9 @@ def build_cards():
         gap = st.get("gap", "")
         if live.get("state") == "closed" and verdict != "SKIP":
             verdict, gap = "SKIP", f"Posting closed (checked {live.get('checked', '')}). " + gap
+        gr, nat = grade_signal(ptxt, co), clearance_signal(ptxt, co)
         cards.append({
+            "gpa": gr[0], "gpa_why": gr[2], "nat": nat[0], "nat_why": nat[2],
             "slug": slug, "company": co.replace("-", " ").title(), "role": (h1.group(1).strip() if h1 else ro.replace("-", " ").title())[:120],
             "loc": loc.group(1).strip() if loc else "", "url": purl, "live": live,
             "verdict": verdict, "fit": st.get("fit"), "deadline": st.get("deadline", ""), "gap": gap,
@@ -155,7 +158,7 @@ def build_cards():
             "strat_html": md(os.path.join(d, "strategy.md")), "post_html": md(post, 15000),
         })
     order = {"APPLY": 0, "APPLY-IF-DATES-OK": 1, "PENDING": 2, "SKIP": 3}
-    cards.sort(key=lambda c: (order.get(c["verdict"], 2), -(c["fit"] or 0)))
+    cards.sort(key=lambda c: (order.get(c["verdict"], 2), c["nat"], c["gpa"], -(c["fit"] or 0)))
     return cards
 
 
@@ -221,6 +224,8 @@ def demo():
 - **Load test**: 10k sessions, pool fix."""
         cards.append({
             "slug": slug, "company": co, "role": ro, "loc": loc, "url": "https://example.com/jobs/" + slug, "verdict": v, "fit": fit,
+            "gpa": [0, 0, 1, 0, 2, 1, 0, 0][i], "gpa_why": ["posting never mentions grades or transcripts", "posting never mentions grades or transcripts", 'asks for "transcript of records"', "posting never mentions grades or transcripts", 'asks for "excellent grades"', 'asks for "Notenspiegel"', "posting never mentions grades or transcripts", "posting never mentions grades or transcripts"][i],
+            "nat": 1 if co == "Orbit Quantum" else 0, "nat_why": "dual-use / aerospace / semiconductor work: export-control screening is likely" if co == "Orbit Quantum" else "no citizenship, clearance or export-control signal found",
             "deadline": dl, "gap": "Requires 6 months full time" if skip else ("Kubernetes not yet in production" if i % 2 else ""),
             "ats": ats, "ats_raw": raw,
             "kw_match": [] if skip else ["Python", "LLM", "RAG", "AI Agents", "Evaluation", "FastAPI", "PostgreSQL", "Docker"][: 5 + i % 4],

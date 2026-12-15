@@ -33,6 +33,10 @@ python3 tools/internship_hub.py --open     # http://127.0.0.1:8765
 | Data + CLI | `tools/internship_data.py`, `tools/internship_calendar.py` | Validated read/write of `internships/watchlist.csv`, `contacts.csv`, `prep_log.csv`; agenda, stats, `.ics` export. Pre-approved in `.claude/settings.json`. |
 | Profile fields | `CLAUDE.md` → `### Internship profile` | Degree, expected graduation, availability, GPA policy, coursework, target tracks/seasons/locations. |
 | Tests | `tests/test_internship_toolkit.py` | Data validation, agenda/ics, hub security (host check, token, origin) and writes. |
+| Source list | `SOURCES.md` | Job sources for Germany ranked daily / weekly / monthly / skip, with access methods and screening pitfalls. |
+| ATS board poller | `tools/ats_boards.py`, `tools/ats_boards.json` | Polls public ATS feeds (Ashby, Personio, Greenhouse, Lever, SmartRecruiters, Recruitee, Workable, Teamtailor) and writes new student tech roles in Germany to `internships/ats_candidates_<date>.json`. Add your own boards in `internships/ats_boards_extra.json`. |
+| Posting signals | `tools/posting_signals.py` | Grade-bar / transcript signal and citizenship / clearance / export-control signal per posting; shown as dashboard chips. |
+| Tests | `tests/test_ats_boards_signals.py` | Offline tests for the poller's filters and both signals. |
 
 ## Data and privacy
 
